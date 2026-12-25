@@ -10988,6 +10988,381 @@ function kfaRun(){var o=KA.o,c=KFA[o.T.id]||{},st=[],V=o.fv,i;
   st.push(sM('Welcher Befundkommentar passt zu diesem Fall?',[ko].concat(kSh(ow).slice(0,3)),0,{hint:'Der Kommentar nennt die auffälligen Werte dieses Patienten und was als Nächstes sinnvoll ist.',calc:ko}))}
  kaRun('fall',20,st,'Befund abschließen')}
 
+/* ===== a88: KC-3D-Labor (kd-v39): gemeinsamer Baukasten + Szene Zentrifuge ===== */
+T3.zen='Zentrifuge in 3D';T3.zenq='3D-Quiz: Zentrifuge';T3.pip='Pipettieren in 3D';T3.pipq='3D-Quiz: Pipette';T3.ust='Urinstatus in 3D';T3.ustq='3D-Quiz: Urinstatus';
+HT3.zen='👆 Tippe ein Bauteil oder seine Beschriftung an. Unter „Ausprobieren“ beladest und startest du die Zentrifuge selbst.';
+HT3.pip='👆 Tippe ein Bauteil an. Unter „Ausprobieren“ pipettierst du Schritt für Schritt.';
+HT3.ust='👆 Tippe ein Teil an. Unter „Ausprobieren“ misst du eine Urinprobe mit dem Teststreifen.';
+HT3.zenq=HT3.pipq=HT3.ustq='👆 Tippe auf den Punkt, der zur Frage passt. Mit dem Finger kannst du die Szene drehen.';
+function kc3Fm(v,n){return v.toFixed(n).replace('.',',')}
+/* Baukasten: Bauteile, Beschriftungen, Erklärkarte, Quiz, Ausprobieren-Modus */
+function kc3Run(C,quiz){
+var S=K3.S,ui=$('#v3u'),tx=$('#v3t'),wc=document.getElementById('v3c'),NA=innerWidth<400,PI=Math.PI,
+ K={S:S,ui:ui,tx:tx,wc:wc,NA:NA,parts:[],cur:null,mode:'x',view:null,t:0,sc:null,CXP:false,QZ:quiz?{mark:{},qs:[],i:0,ok:0,ans:null}:null},
+ QZ=K.QZ,HM=C.home.slice(),OV=null,CARD=null,LB=[],ORDER=C.order;
+if(NA)HM[2]*=C.na||1.1;
+S.cam.dmin=2.2;S.cam.dmax=20;S.cam.min=-.2;S.cam.max=1.45;S.cam.auto=0;K3.asp=C.asp||1.12;k3fit();
+S.cam.yaw=HM[0];S.cam.pitch=HM[1];S.cam.dist=HM[2];S.cam.ty=HM[3];S.cam.tx=HM[4];S.cam.tz=HM[5];
+if(wc)wc.classList.add('bn');var rbk=S.nodes.filter(function(n){return n.unlit&&n.tex&&n.two&&n.mesh})[0];if(rbk)rbk.col=[1.55,1.6,1.7];
+var bk=LB3.build(S,0,1,C.kind,true),root=bk.g;K.root=root;K.P=LB3.P;K.BX=LB3.box;K.GL=LB3.GL;K.LQ=LB3.LQ;
+K.DK={col:[.2,.23,.28],rough:.6,spec:.25,metal:0};K.WH={col:[.9,.92,.95],rough:.45,spec:.5};K.TL={col:[.06,.55,.5],rough:.4,spec:.7};
+K.mk=function(a,x){return Object.assign({},a,x)};
+K.add=function(g,o,par){return S.add(g,o,par||root)};K.grp=function(o,par){return S.group(o,par||root)};
+K.part=function(id,anchor,cam,r){var p={id:id,a:anchor,cam:cam,r:r||.9,nodes:[]};K.parts.push(p);return p};
+K.an=function(p,g,o,par){var n=K.add(g,o,par);n.em0=(o.em||[0,0,0]).slice();p.nodes.push(n);return n};
+K.quad=function(w,h,tex,o,par){var q=KD3.geo();[[-w/2,-h/2,0,0],[w/2,-h/2,1,0],[w/2,h/2,1,1],[-w/2,h/2,0,1]].forEach(function(v){KD3.addV(q,v[0],v[1],0,0,0,1,v[2],v[3])});q.i.push(0,1,2,0,2,3);return K.add(q,Object.assign({col:[1,1,1],tex:tex,unlit:1,cast:0},o||{}),par)};
+K.flat=function(w,d,tex,o,par){var q=KD3.geo();[[-w/2,-d/2,0,1],[w/2,-d/2,1,1],[w/2,d/2,1,0],[-w/2,d/2,0,0]].forEach(function(v){KD3.addV(q,v[0],0,v[1],0,1,0,v[2],v[3])});q.i.push(0,2,1,0,3,2);return K.add(q,Object.assign({col:[1,1,1],tex:tex,unlit:1,cast:0,alpha:.999,order:2},o||{}),par)};
+K.info=C.info;
+function partBy(id){return K.parts.filter(function(x){return x.id===id})[0]}
+function short(id){return (C.info[id][3]||C.info[id][1])}
+/* Beschriftungen */
+function ovBuild(){LB=K.parts.map(function(p){return {p:p,id:p.id,t:short(p.id)}});if(OV&&OV.parentNode)OV.parentNode.removeChild(OV);OV=document.createElement('div');OV.className='cxo';
+ OV.innerHTML='<svg class="cxsv"></svg>'+LB.map(function(l,i){return QZ?'<button class="cxq" data-i="'+i+'" aria-label="Bauteil '+(i+1)+'"></button>':'<span class="cxt chl" data-i="'+i+'" role="button" tabindex="0">'+l.t+'</span>'}).join('');wc.appendChild(OV);K3.clean.push(function(){OV=null});
+ var go=function(e){var s=e.target.closest('.cxt,.cxq');if(s)(QZ?qAns:pick)(LB[+s.dataset.i].id)};OV.onclick=go;OV.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){var s=e.target.closest('.cxt,.cxq');if(s){e.preventDefault();go(e)}}}}
+function ovPlace(){if(!OV||!S.vp)return;var W=K3.cw,H=K3.ch,sv=OV.firstChild,ch=OV.children,i,l,e,p,x,y,h='',show=QZ||K.mode==='x',side={L:[],R:[]};OV.style.display=show?'block':'none';if(!show)return;
+ OV.style.left=K3.cv.offsetLeft+'px';OV.style.top=K3.cv.offsetTop+'px';OV.style.width=W+'px';OV.style.height=H+'px';sv.setAttribute('width',W);sv.setAttribute('height',H);
+ for(i=0;i<LB.length;i++){l=LB[i];e=ch[i+1];p=KD3.m4.pt(S.vp,l.p.a[0],l.p.a[1],l.p.a[2]);x=(p[0]*.5+.5)*W;y=(1-(p[1]*.5+.5))*H;l.x=x;l.y=y;
+  if(QZ){e.style.left=(x-13)+'px';e.style.top=(y-13)+'px';e.className='cxq'+(QZ.mark[l.id]?' '+QZ.mark[l.id]:'');continue}
+  l.w=e.offsetWidth;l.h=e.offsetHeight;l.e=e;side[x<W*.5?'L':'R'].push(l)}
+ if(QZ)return;
+ ['L','R'].forEach(function(sd){var a=side[sd].sort(function(m,n){return m.y-n.y}),gap=34,j;
+  for(j=0;j<a.length;j++){a[j].ty=Math.max(j?a[j-1].ty+gap:12,a[j].y-a[j].h/2)}
+  for(j=a.length-1;j>=0;j--){var lim=j===a.length-1?H-12-a[j].h:a[j+1].ty-gap;if(a[j].ty>lim)a[j].ty=lim}
+  for(j=0;j<a.length;j++){var l2=a[j],ex=sd==='L'?6:W-l2.w-6;l2.e.style.left=ex+'px';l2.e.style.top=l2.ty+'px';l2.e.classList.toggle('on',!!(K.cur&&K.cur.id===l2.id));
+   var on=K.cur&&K.cur.id===l2.id,x1=sd==='L'?ex+l2.w:ex,y1=l2.ty+l2.h/2;
+   h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+l2.x+'" y2="'+l2.y+'" stroke="'+(on?'#f59e0b':'rgba(30,41,59,.7)')+'" stroke-width="'+(on?2:1.3)+'"/><circle cx="'+l2.x+'" cy="'+l2.y+'" r="'+(on?4.5:3.4)+'" fill="'+(on?'#f59e0b':'#1e293b')+'"/>'}});
+ sv.innerHTML=h}
+/* Erklärkarte */
+function cardHtml(id){var f=C.info[id],i=ORDER.indexOf(id),n=ORDER.length,h='<h4><i aria-hidden="true">'+f[0]+'</i>'+f[1]+'</h4>';
+ h+='<p><b class="k">'+f[2][0][0]+':</b> '+f[2][0][1]+'</p>';
+ if(K.CXP){f[2].slice(1).forEach(function(r){h+='<p><b class="k">'+r[0]+':</b> '+r[1]+'</p>'})}
+ return h+'<div class="chn"><button data-cn="p" aria-label="Vorheriges Bauteil">◀</button><button data-cn="m" aria-expanded="'+K.CXP+'">'+(K.CXP?'Weniger ▴':'Mehr ▾')+'</button><button data-cn="n" aria-label="Nächstes Bauteil: '+C.info[ORDER[(i+1)%n]][1]+'">Weiter ▶</button><button class="x" data-cn="x" aria-label="Schließen">✕</button></div>'}
+function showCard(id){if(!wc)return;[].forEach.call(wc.querySelectorAll('.v3h'),function(h){h.style.display='none'});
+ if(!CARD){CARD=document.createElement('div');CARD.className='chc';CARD.setAttribute('role','region');CARD.setAttribute('aria-live','polite');wc.appendChild(CARD);
+  CARD.onclick=function(e){var b=e.target.closest('[data-cn]');if(!b)return;e.stopPropagation();var n=ORDER.length,i=ORDER.indexOf(K.cur?K.cur.id:ORDER[0]),c=b.dataset.cn;if(c==='x')home();else if(c==='m'){K.CXP=!K.CXP;showCard(K.cur.id)}else if(c==='n')pick(ORDER[(i+1)%n]);else pick(ORDER[(i+n-1)%n])};K3.clean.push(function(){CARD=null})}
+ CARD.innerHTML=cardHtml(id);CARD.style.display='block';CARD.scrollTop=0}
+function hideCard(){if(CARD)CARD.style.display='none'}
+function chips(){[].forEach.call(ui.querySelectorAll('[data-m]'),function(bn){bn.setAttribute('aria-pressed',String(!!(K.cur&&bn.dataset.m===K.cur.id)))})}
+function pick(id){var p=partBy(id);if(!p)return;K.cur=p;S.cam.auto=0;K.view=k3cam(S,p.cam[0],p.cam[1],p.cam[2],p.cam[3],p.cam[4],p.cam[5]);
+ if(K.mode!=='x'){K.mode='x';xUI();if(K.sc&&K.sc.tryLeave)K.sc.tryLeave()}showCard(id);tx.innerHTML='<b>'+C.info[id][1]+'</b> ist ausgewählt. '+k3s('Die Erklärung steht im Bild. Mit ◀ und ▶ gehst du die Bauteile der Reihe nach durch.');chips();if(K.sc&&K.sc.onPick)K.sc.onPick(id)}
+function home(){K.cur=null;hideCard();K.view=k3cam(S,HM[0],HM[1],HM[2],HM[3],HM[4],HM[5]);tx.innerHTML=C.homeTxt+' '+k3s('Tippe auf ein Bauteil oder eine Beschriftung. Schematisch, nicht maßstabsgetreu.');chips();if(K.sc&&K.sc.onPick)K.sc.onPick(null)}
+K.home=home;K.hm=HM;
+function modeBar(m){return '<button class="go2 cxb" data-md="x" aria-pressed="'+(m==='x')+'">Erklären</button><button class="go2 cxb" data-md="t" aria-pressed="'+(m==='t')+'">Ausprobieren</button>'}
+K.modeBar=modeBar;
+function xUI(){var s=$('#v3s');s.hidden=true;s.innerHTML='';ui.innerHTML=modeBar('x')+'<div class="cxs" style="width:100%;font-size:.78rem">Bauteile der Reihe nach</div>'+ORDER.map(function(id){return '<button class="go2 cxb" data-m="'+id+'" aria-pressed="false">'+short(id)+'</button>'}).join('')+'<button class="go2 cxb" data-m="all">Alles</button>'}
+ui.onclick=function(e){var bn=e.target.closest('button');if(!bn)return;
+ if(bn.dataset.qz){if(bn.dataset.qz==='again')qStart();else{QZ.i++;QZ.ans=null;QZ.mark={};qRender();if(QZ.i>=QZ.qs.length)qFinish()}return}
+ if(bn.dataset.md){if(bn.dataset.md==='t'){K.mode='t';K.cur=null;hideCard();if(K.sc&&K.sc.tryEnter)K.sc.tryEnter()}else{if(K.sc&&K.sc.tryLeave)K.sc.tryLeave();K.mode='x';xUI();home()}return}
+ if(bn.dataset.m==='all'){home();return}if(bn.dataset.m){pick(bn.dataset.m);return}
+ if(K.sc&&K.sc.tryBtn)K.sc.tryBtn(bn)};
+(function(){var cv=K3.cv,dn=null;if(!cv)return;
+ cv.addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY,t:Date.now()}});
+ cv.addEventListener('pointerup',function(e){if(!dn)return;var d=Math.hypot(e.clientX-dn.x,e.clientY-dn.y),dt=Date.now()-dn.t;dn=null;if(d>7||dt>600||(K.mode==='t'&&!QZ))return;
+  var r=cv.getBoundingClientRect(),ray=S.pick(e.clientX-r.left,e.clientY-r.top),best=null,bd=1e9;
+  K.parts.forEach(function(p){var a=[p.a[0]-ray.o[0],p.a[1]-ray.o[1],p.a[2]-ray.o[2]],tt=a[0]*ray.d[0]+a[1]*ray.d[1]+a[2]*ray.d[2];if(tt<0)return;var q=[a[0]-ray.d[0]*tt,a[1]-ray.d[1]*tt,a[2]-ray.d[2]*tt],ds=Math.hypot(q[0],q[1],q[2]);if(ds<p.r*.62&&ds<bd){bd=ds;best=p}});
+  if(best)(QZ?qAns:pick)(best.id)})})();
+/* Quiz */
+function qStart(){var ids=ORDER.slice(),j,a,b2;for(j=ids.length-1;j>0;j--){a=Math.floor(Math.random()*(j+1));b2=ids[j];ids[j]=ids[a];ids[a]=b2}QZ.qs=ids;QZ.i=0;QZ.ok=0;QZ.ans=null;QZ.mark={};qRender()}
+function qRender(){var q=QZ,id;if(q.i>=q.qs.length){var good=q.ok>=q.qs.length-1;tx.innerHTML='<b>'+q.ok+' von '+q.qs.length+' richtig.</b> '+(good?'Geschafft!':'Ab '+(q.qs.length-1)+' richtigen Antworten ist die Übung geschafft. Versuch es gern noch einmal.');ui.innerHTML='<button class="go2 cxb" data-qz="again">Nochmal</button>';return}
+ id=q.qs[q.i];if(q.ans===null){tx.innerHTML='<b>Frage '+(q.i+1)+' von '+q.qs.length+':</b> '+C.qtxt[id]+' '+k3s('Tippe auf den passenden Punkt.');ui.innerHTML=''}
+ else{var ok=q.ans===id;tx.innerHTML='<b>'+(ok?'✓ Richtig: ':'✗ Nicht ganz. Gesucht war: ')+C.info[id][1]+'.</b> '+C.info[id][2][0][1];ui.innerHTML='<button class="go2 cxb" data-qz="next">'+(q.i+1>=q.qs.length?'Ergebnis':'Weiter ▶')+'</button>'}}
+function qAns(id){var q=QZ;if(!q||q.ans!==null||q.i>=q.qs.length)return;var want=q.qs[q.i];q.ans=id;if(id===want){q.ok++;q.mark[id]='ok'}else{q.mark[id]='bad';q.mark[want]='want'}qRender()}
+function qFinish(){if(QZ.ok>=QZ.qs.length-1){try{var Z=kcS();Z.pts=(Z.pts|0)+QZ.ok;Z[C.qkey]=(Z[C.qkey]|0)+1;kcSave();kpEv('game');try{sgToast(C.toast)}catch(e){}try{if(typeof kcRender==='function')kcRender()}catch(e){}}catch(e){}}}
+/* Start */
+K.sc=C.build(K);S.lt.shArea=C.sh||6.4;
+if(QZ){document.querySelector('#v3 h3').textContent=C.qtitle;ovBuild();qStart();S.cam.pitch=HM[1]=Math.min(HM[1],.75)}
+else{ovBuild();xUI();home()}
+S.onframe=function(dt){K.t+=dt;if(K.view&&K.view(dt))K.view=null;if(K.sc&&K.sc.frame)K.sc.frame(dt,K.t);
+ var pu=.5+.5*Math.sin(K.t*4);K.parts.forEach(function(p){var on=K.cur&&K.cur===p;p.nodes.forEach(function(n){if(!n.em0)return;n.em=on?[n.em0[0]+.05*pu,n.em0[1]+.08*pu,n.em0[2]+.08*pu]:n.em0})});ovPlace()};
+return K}
+/* Wiederverwendbarer Röhrchenbaustein: Glas plus Schichten (Blutkuchen, Gel, Serum, Mischung) */
+function kc3Tube(K,par,x,z,h,cap){var G=KD3,g=K.grp({p:[x,0,z]},par),R=.1,L=.72*h,y0=.1*h;
+ K.add(G.lathe(LB3.tubeProf(R,h),24,true),LB3.GL(),g);var T={g:g,h:h,L:L,y0:y0,n:{}};
+ [['clot',[.45,.04,.06],.95],['gel',[.82,.78,.55],.95],['mix',[.5,.04,.07],.95],['ser',[.98,.82,.35],.78]].forEach(function(q){T.n[q[0]]=K.add(G.cyl(R*.9,1,22),{col:q[1],alpha:q[2],rough:.2,wet:.7,sss:.4,cast:0,order:4,p:[0,y0,0],s:[1,.001,1],visible:false},g)});
+ LB3.rim(K.S,g,R,h,[.9,.97,1]);if(cap)K.add(G.cyl(R*1.12,.12*h,22),{col:cap,rough:.5,spec:.5,p:[0,h+.04,0]},g);return T}
+/* s: Trennung 0..1, hem: Hämolyse 0..1, mode: 'leer' | 'blut' | 'serum' */
+function kc3Lay(T,mode,s,hem,lvl){var L=T.L*(lvl==null?1:lvl),y=T.y0,n=T.n,h;function set(nd,hh,col){if(hh<.004){nd.visible=false;return}nd.visible=true;nd.s=[1,hh,1];nd.p=[0,y+hh/2,0];if(col)nd.col=col;y+=hh}
+ ['clot','gel','mix','ser'].forEach(function(k){n[k].visible=false});if(mode==='leer')return;
+ if(mode==='blut'){set(n.mix,L,[.5,.04,.07]);return}
+ var clot=.34*L,gel=.06*L*s,ser=.42*L*s,mix=Math.max(0,L-clot-gel-ser);
+ set(n.clot,clot,[.42,.03,.05]);set(n.gel,gel);set(n.mix,mix,[.55+.15*(1-s),.06,.09]);
+ set(n.ser,ser,[.98-.2*hem,.82-.5*hem,.35+.1*hem])}
+/* ---------------- Szene Zentrifuge ---------------- */
+var ZINFO={
+ de:['🔒','Deckel mit Verriegelung',[['Aufgabe','Er schützt vor dem drehenden Rotor und fängt Aerosole ab, falls ein Röhrchen bricht.'],['Sicherheit','Das Gerät startet nur bei geschlossenem Deckel. Er lässt sich erst öffnen, wenn der Rotor steht.'],['Merke','Nie einen Deckel gewaltsam öffnen und nie einen auslaufenden Rotor mit der Hand bremsen.']],'Deckel'],
+ ro:['🌀','Rotor',[['Aufgabe','Er hält die Röhrchen und dreht sich schnell. Dabei werden die schweren Bestandteile nach außen, also in Richtung Röhrchenboden, gedrückt.'],['Bauarten','Beim Festwinkelrotor stehen die Röhrchen schräg und die Trennung geht schnell. Beim Ausschwingrotor schwingen sie waagerecht aus und der Blutkuchen liegt gerade am Boden.'],['Merke','Nur den Rotor verwenden, der zum Gerät gehört, und nur bis zur erlaubten Drehzahl.']],'Rotor'],
+ ta:['🧪','Röhrchen im Rotor',[['Aufgabe','Die Probenröhrchen stecken in den Rotorplätzen, verschlossen mit ihrem Deckel.'],['Auswuchten','Gegenüberliegende Plätze müssen gleich schwer belegt sein. Fehlt ein Partner, kommt ein Röhrchen mit Wasser auf den Gegenplatz.'],['Merke','Zu wenig Gegengewicht führt zur Unwucht: Das Gerät vibriert, die Lager leiden und Röhrchen können brechen.']],'Röhrchen'],
+ bd:['🎛️','Bedienfeld',[['Aufgabe','Hier stellst du Drehzahl oder Beschleunigung, Laufzeit und Start oder Stopp ein.'],['Rechnung','Die Beschleunigung RZB (in g) hängt von Drehzahl n (U/min) und Rotorradius r (cm) ab: RZB = 1,118 · 10⁻⁵ · r · n².'],['Merke','Gleiche Drehzahl bedeutet bei anderem Rotor andere g-Zahl. Deshalb gibt man in Vorschriften meist g an. Die Beispielwerte hier ersetzen nicht deine Arbeitsanweisung.']],'Bedienfeld'],
+ se:['🩸','Probe nach dem Lauf',[['Aufgabe','Nach dem Zentrifugieren ist die Probe getrennt. Im Serumröhrchen liegt oben das Serum, darunter das Trenngel und ganz unten der Blutkuchen.'],['Plasma','Im Heparin-Röhrchen gerinnt nichts. Oben steht das Plasma, unten liegen die Zellen.'],['Merke','Serumröhrchen vorher gerinnen lassen (etwa 30 Minuten). Zu hohe Kräfte oder zu langes Zentrifugieren können Zellen schädigen, dann wird das Serum rötlich (Hämolyse).']],'Ergebnis']};
+var ZQ={de:'Welches Bauteil verhindert, dass du den Rotor im Lauf berührst?',ro:'Welches Bauteil dreht sich und drückt die schweren Bestandteile zum Röhrchenboden?',ta:'Wo müssen gegenüberliegende Plätze gleich schwer belegt sein?',bd:'Wo stellst du Drehzahl und Laufzeit ein?',se:'Wo siehst du, dass Serum, Gel und Blutkuchen getrennt sind?'};
+SC3.zenq=function(b,sp){SC3.zen(b,sp,true)};
+SC3.zen=function(b,sp,quiz){
+ kc3Run({kind:'zen',info:ZINFO,order:['de','ro','ta','bd','se'],qtxt:ZQ,home:[.5,.85,11.6,.35,.1,.1],homeTxt:'<b>So arbeitet die Zentrifuge:</b> Röhrchen in den Rotor, Deckel zu, Drehzahl und Zeit wählen, Start. Der Rotor trennt die Probe in Serum und Blutkuchen.',qkey:'qzen',toast:'🌀 Zentrifugen-Quiz geschafft',qtitle:'3D-Quiz: Zentrifuge',build:zenBuild},quiz)};
+function zenBuild(K){var S=K.S,G=KD3,PI=Math.PI,root=K.root,add=K.add,grp=K.grp,DK=K.DK,WH=K.WH,TL=K.TL,mk=K.mk,BX=K.BX,P=K.P,tx=K.tx,ui=K.ui;
+ var CZ=-.3,RY=.84,ST={slot:[0,1,0,0,1,0],lid:0,lidT:0,st:'idle',om:0,run:0,rpm:2000,min:5,sep:0,hem:0,msg:'',wob:0,res:null,sepv:.22},nd={};
+ /* Gehäuse */
+ var body=add(G.cyl(1.45,.76,56),mk(WH,{p:[0,.38,CZ]}));add(G.torus(1.43,.05,56,8),mk({col:[.7,.74,.78],metal:.5,rough:.3},{p:[0,.76,CZ]}));
+ add(G.cyl(1.2,.03,56),mk({col:[.12,.13,.16],rough:.7},{p:[0,.775,CZ]}));
+ add(BX(2.7,.2,.5),mk(DK,{p:[0,.1,CZ+1.5]}));
+ var pD=K.part('de',[0,1.1,CZ+.3],[.2,.95,9.0,.7,0,CZ],1.5),pR=K.part('ro',[0,1.0,CZ],[.1,1.2,7.2,.8,0,CZ],1.0),pT=K.part('ta',[.72,1.35,CZ],[.1,1.15,6.2,.9,.2,CZ],1.0),
+  pB=K.part('bd',[0,.5,CZ+1.55],[.15,.55,7.6,.5,0,CZ+.8],.95),pS=K.part('se',[2.9,.6,.4],[-.5,.6,6.2,.55,2.9,.4],.9);
+ K.an(pB,BX(1.8,.56,.46),mk(DK,{col:[.26,.28,.33],p:[0,.5,CZ+1.5],r:[-.38,0,0]}));
+ var dcv=cvs3(512,256),dtx=S.texture(dcv);K.quad(1.5,.44,dtx,{p:[0,.54,CZ+1.67],r:[-.38,0,0]});pB.nodes.push(S.nodes[S.nodes.length-1]);
+ K.an(pB,G.cyl(.07,.06,18),mk(TL,{p:[.72,.2,CZ+1.74],r:[PI/2-.38,0,0]}));K.an(pB,G.cyl(.07,.06,18),mk({col:[.8,.25,.25],rough:.4},{p:[.5,.22,CZ+1.74],r:[PI/2-.38,0,0]}));
+ /* Rotor */
+ var rg=grp({p:[0,RY,CZ]});pR.nodes.push(S.add(G.cyl(1.02,.12,48),mk({col:[.66,.68,.72],metal:.8,rough:.3,spec:1.2},{p:[0,0,0]}),rg));
+ S.add(G.cyl(.18,.16,24),mk({col:[.3,.32,.36],metal:.6,rough:.3},{p:[0,.1,0]}),rg);
+ var slots=[],k,tubes=[];
+ for(k=0;k<6;k++){var sg=S.group({r:[0,-k*PI/3,0]},rg),pit=S.group({p:[.72,.02,0],r:[0,0,-.3]},sg);
+  S.add(G.torus(.13,.02,20,6),mk({col:[.35,.37,.42],metal:.6,rough:.3},{p:[.72,.06,0],r:[PI/2,0,0]}),sg);
+  var T=kc3Tube(K,pit,0,0,1.0,[.95,.8,.2]);T.g.visible=false;tubes.push(T);slots.push(pit)}
+ pT.nodes.push(tubes[0].n.mix);
+ /* Deckel */
+ var lid=grp({p:[0,.93,CZ-1.45]});
+ pD.nodes.push(S.add(G.cyl(1.5,.1,56),{col:[.12,.16,.2],alpha:.38,rough:.08,wet:1,spec:1.5,two:1,cast:0,order:6,p:[0,0,1.45]},lid));
+ S.add(G.torus(1.5,.05,56,8),mk({col:[.7,.74,.78],metal:.5,rough:.3},{p:[0,0,1.45],r:[PI/2,0,0]}),lid);S.add(BX(.6,.1,.16),mk(DK,{p:[0,.1,2.9]}),lid);S.add(BX(.34,.14,.2),mk(DK,{p:[0,0,0]}),lid);
+ /* Probe vorher und nachher */
+ var rk=grp({p:[2.9,0,.4]});S.add(BX(1.25,.14,.6),mk({col:[.5,.34,.2],rough:.7,spec:.2},{p:[0,.07,0]}),rk);
+ var tb0=kc3Tube(K,rk,-.32,0,1.0,[.95,.8,.2]),tb1=kc3Tube(K,rk,.32,0,1.0,[.95,.8,.2]);tb0.g.p[1]=.14;tb1.g.p[1]=.14;kc3Lay(tb0,'blut',0,0);kc3Lay(tb1,'serum',1,0);pS.nodes.push(tb1.n.ser);
+ function lbl(txt,x,z,col){var rkp=rk;var c=cvs3(256,96),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,96);g.fillStyle=col;g.font='700 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,50);K.flat(.55,.2,S.texture(c),{p:[x,.15,z]},rk)}
+ lbl('vorher',-.32,.55,'#a21caf');lbl('nachher',.32,.55,'#0f766e');
+ /* Umgebung */
+ P.rack(S,root,-3.3,1.0,.3,[[.95,.4,.45],[.4,.75,.95],[.55,.9,.5],[.98,.85,.3]]);P.flask(S,root,-3.5,-1.6,[.5,.85,.55]);P.beaker(S,root,-2.7,-2.4,[.7,.85,.95],.8);P.bottle(S,root,3.4,-1.5,[.2,.5,.3],[.8,.2,.2],[.9,.95,.9],.55);
+ function rzb(n){return 1.118e-5*10*n*n}
+ function disp(){var c=dcv.getContext('2d');c.fillStyle='#08150f';c.fillRect(0,0,512,256);c.fillStyle='#4ade80';c.font='700 78px monospace';c.textAlign='left';c.fillText(ST.rpm+' U/min',16,84);
+  c.font='600 50px monospace';c.fillText(Math.round(rzb(ST.rpm))+' × g   '+ST.min+' min',16,152);c.font='34px monospace';c.fillStyle=ST.st==='err'?'#f87171':ST.st==='run'?'#fbbf24':'#22c55e';
+  c.fillText(ST.st==='run'?'läuft … '+Math.max(0,Math.ceil(ST.min*(1-ST.run))*1)+' min':ST.st==='err'?'UNWUCHT':ST.lidT?'Deckel offen':'bereit',16,216);S.update(dtx,dcv)}
+ function bal(){var i,ok=true,cnt=0;for(i=0;i<6;i++)if(ST.slot[i]===1)cnt++;for(i=0;i<3;i++){if((ST.slot[i]>0)!==(ST.slot[i+3]>0))ok=false}return {ok:ok,n:cnt}}
+ function showT(){var i;for(i=0;i<6;i++){var T=tubes[i];T.g.visible=ST.slot[i]>0;if(ST.slot[i]===1)kc3Lay(T,ST.res?'serum':'blut',ST.res?ST.sepv:0,ST.res?ST.hem:0);else if(ST.slot[i]===2){kc3Lay(T,'blut',0,0);T.n.mix.col=[.55,.8,.95]}}}
+ function msg(h){tx.innerHTML=h}
+ function sync(){showT();disp();var bt=ui.querySelectorAll('[data-sl]'),i;for(i=0;i<bt.length;i++){var v=ST.slot[+bt[i].dataset.sl];bt[i].textContent=(+bt[i].dataset.sl+1)+(v===1?' 🩸':v===2?' 💧':' ○');bt[i].setAttribute('aria-label','Platz '+(+bt[i].dataset.sl+1)+': '+(v===1?'Probe':v===2?'Wasser':'leer'))}
+  var lb=ui.querySelector('[data-t="lid"]');if(lb)lb.textContent=ST.lidT?'Deckel schließen':'Deckel öffnen';var rv=$('#zrv'),mv=$('#zmv');if(rv)rv.textContent=ST.rpm+' U/min = '+Math.round(rzb(ST.rpm))+' × g';if(mv)mv.textContent=ST.min+' min'}
+ function tryUI(){var h=K.modeBar('t')+'<div class="cxs">Rotorplätze: tippen wechselt leer, Probe, Wasser</div>';for(var i=0;i<6;i++)h+='<button class="go2 cxb" data-sl="'+i+'"></button>';
+  h+='<button class="go2 cxb" data-t="lid"></button><button class="go2 cxb" data-t="go">▶ Start</button><button class="go2 cxb" data-t="reset">Zurücksetzen</button>';ui.innerHTML=h;
+  var s=$('#v3s');s.hidden=false;s.innerHTML='<div class="chs"><label>Drehzahl <b id="zrv"></b><input id="zr" type="range" min="500" max="6000" step="100" value="'+ST.rpm+'"></label><label>Laufzeit <b id="zmv"></b><input id="zm" type="range" min="1" max="15" step="1" value="'+ST.min+'"></label></div>';
+  $('#zr').oninput=function(){ST.rpm=+this.value;sync()};$('#zm').oninput=function(){ST.min=+this.value;sync()};sync()}
+ function intro(){var b=bal();msg(ST.st==='run'?'<b>Der Rotor läuft.</b> Beobachte die Röhrchen durch den Deckel. Der Lauf ist hier stark verkürzt.':ST.lidT?'<b>Deckel offen.</b> Belege die Plätze: Gegenüberliegende Plätze (1 und 4, 2 und 5, 3 und 6) müssen beide belegt oder beide leer sein. '+(b.n?'':'Tippe zum Beispiel auf Platz 1 und Platz 4.'):'<b>Deckel geschlossen.</b> Stelle Drehzahl und Zeit ein und drücke Start. Zur Orientierung: etwa 1000 bis 2000 × g für 8 bis 10 Minuten (Beispielwerte).')}
+ return {
+  tryEnter:function(){K.view=k3cam(S,.45,.95,K.NA?9.2:8,.6,.7,CZ+.2);ST.lidT=1;tryUI();intro()},
+  tryLeave:function(){var s=$('#v3s');s.hidden=true;s.innerHTML=''},
+  onPick:function(id){ST.lidT=(id==='ro'||id==='ta')?1:0;if(K.mode==='x'){}},
+  tryBtn:function(bn){if(ST.st==='run'){msg('<b>Der Deckel ist verriegelt,</b> solange der Rotor läuft. Warte bis zum Ende des Laufs.');return}
+   if(bn.dataset.sl!=null){var i=+bn.dataset.sl;if(!ST.lidT){msg('<b>Der Deckel ist zu.</b> Öffne ihn zuerst, dann kannst du Röhrchen einsetzen.');return}ST.slot[i]=(ST.slot[i]+1)%3;ST.res=null;ST.st='idle';sync();intro();return}
+   var t=bn.dataset.t;
+   if(t==='lid'){ST.lidT=ST.lidT?0:1;ST.st=ST.st==='err'?'idle':ST.st;sync();intro();return}
+   if(t==='reset'){ST.slot=[0,1,0,0,1,0];ST.res=null;ST.st='idle';ST.rpm=2000;ST.min=5;ST.lidT=1;tryUI();kc3Lay(tb1,'serum',1,0);intro();return}
+   if(t==='go'){if(ST.lidT){msg('<b>Der Start ist gesperrt:</b> Der Deckel ist offen. Schließe ihn zuerst, so schützt dich die Verriegelung.');return}
+    var b=bal();if(b.n===0){msg('<b>Keine Probe im Rotor.</b> Öffne den Deckel und setze mindestens ein Probenröhrchen ein.');return}
+    ST.res=null;ST.run=0;ST.st='run';ST.unb=!b.ok;ST.msg=b.ok?'':'x';sync();intro()}},
+  frame:function(dt,t){var i,tgt=ST.lidT?-1.9:0;ST.lid+=(tgt-ST.lid)*Math.min(1,dt*4);lid.r=[ST.lid,0,0];
+   if(ST.st==='run'){ST.run+=dt/(ST.unb?1.4:5.0);var om=Math.min(12,rzb(ST.rpm)/70+3);ST.om+=(om-ST.om)*Math.min(1,dt*2);ST.wob=ST.unb?Math.min(.12,ST.run*.2):0;
+    if(ST.unb&&ST.run>=1){ST.st='err';ST.unb=false;msg('<b>Unwucht!</b> Gegenüberliegende Plätze waren nicht gleich belegt, das Gerät hat abgeschaltet. Öffne den Deckel (nach Stillstand) und gleiche die Plätze aus: Fehlt ein Partner, nimm ein Röhrchen mit Wasser.');sync()}
+    else if(!ST.unb&&ST.run>=1){var g=rzb(ST.rpm),sp=Math.min(1,g/1000)*Math.min(1,ST.min/8);ST.sepv=sp;ST.hem=Math.max(0,Math.min(1,(g-3000)/1000));ST.res=1;ST.st='idle';
+     var tt='<b>Fertig.</b> '+Math.round(g)+' × g für '+ST.min+' min. ';if(sp>=.98&&ST.hem<.05)tt+='Das Serum ist klar und sauber getrennt, die Probe ist gut.';else if(ST.hem>=.05)tt+='<b>Zu viel Kraft:</b> Das Serum ist rötlich, die Zellen sind teilweise zerstört (Hämolyse). Kalium und andere Werte wären verfälscht.';else tt+='<b>Zu wenig Kraft oder Zeit:</b> Die Trennung ist unvollständig, in der Mitte bleibt eine trübe Zone. Erhöhe Drehzahl oder Zeit.';
+     msg(tt);kc3Lay(tb1,'serum',sp,ST.hem);sync()}
+    if(ST.st==='run')disp()}
+   else{ST.om*=Math.max(0,1-dt*1.8);ST.wob*=Math.max(0,1-dt*3)}
+   if(ST.st==='run'||ST.om>.05)rg.r=[ST.wob*Math.sin(t*37),(rg.r[1]+ST.om*dt)%(2*PI),ST.wob*Math.cos(t*29)];
+   else rg.r=[0,rg.r[1],0];
+   body.p=[ST.wob?.01*Math.sin(t*61)*ST.wob*8:0,.38,CZ];
+  }
+ }}
+
+/* ===== a89: KC-3D-Labor: Szene Pipettieren (Luftpolster-Pipette) ===== */
+var PINFO={
+ bx:['📦','Spitzenbox',[['Aufgabe','Hier stehen die sauberen Einwegspitzen. Du nimmst eine Spitze auf, indem du die Pipette senkrecht in sie hineindrückst.'],['Hygiene','Fasse Spitzen nie mit den Fingern an und schließe die Box nach der Entnahme, damit kein Staub und keine Keime hineingelangen.'],['Merke','Die Spitzengröße muss zur Pipette passen. Eine Spitze gehört zu genau einer Probe.']],'Spitzenbox'],
+ vo:['🔢','Volumenanzeige',[['Aufgabe','Am Drehrad stellst du das Volumen ein. Das Fenster zeigt es in Mikrolitern (µL).'],['Bereich','Jede Pipette hat einen festen Bereich, zum Beispiel 20 bis 200 µL. Am genauesten arbeitest du im oberen Teil dieses Bereichs.'],['Merke','Nie über den Bereich hinausdrehen, das zerstört die Mechanik. Wähle die Pipette, die zum gewünschten Volumen passt.']],'Anzeige'],
+ dr:['👍','Taste mit zwei Anschlägen',[['Aufgabe','Mit dem Daumen bewegst du den Kolben. Die Taste hat zwei Druckpunkte, den 1. und den 2. Anschlag.'],['Aufziehen','Taste bis zum 1. Anschlag drücken, Spitze eintauchen, Taste langsam loslassen.'],['Abgeben','Taste bis zum 1. Anschlag drücken, dann weiter bis zum 2. Anschlag. So bläst du den Rest aus der Spitze.'],['Merke','Beim Aufziehen nie bis zum 2. Anschlag drücken, sonst ziehst du zu viel auf.']],'Taste'],
+ sp:['💧','Einwegspitze',[['Aufgabe','Die Spitze nimmt die Flüssigkeit auf. Nur sie berührt die Probe, nie die Pipette selbst.'],['Eintauchen','Beim Aufziehen etwa 2 bis 3 mm eintauchen. Zu flach zieht Luft, zu tief bleibt außen Flüssigkeit hängen.'],['Merke','Spitze fest aufstecken, senkrecht halten und für jede Probe wechseln.']],'Spitze'],
+ gr:['🛠️','Griff mit Kolben und Luftpolster',[['Aufgabe','Im Gehäuse sitzen Kolben und Feder. Zwischen Kolben und Flüssigkeit liegt ein Luftpolster.'],['Wirkung','Beim Loslassen der Taste entsteht ein Unterdruck. Die Flüssigkeit folgt dem Kolben in die Spitze.'],['Merke','Eine gefüllte Pipette nie hinlegen oder waagerecht halten. Flüssigkeit kann in den Schaft laufen und die Mechanik verkleben.']],'Griff'],
+ ab:['⏏️','Abwerfer',[['Aufgabe','Der Knopf schiebt die Spitze vom Konus, ohne dass du sie anfassen musst.'],['Sicherheit','Wirf die Spitze immer über dem Abfallgefäß ab. Bei Patientenproben gilt sie als infektiös.'],['Merke','Spitze nach jeder Probe wechseln, sonst verschleppst du Probe in die nächste Probe.']],'Abwerfer']};
+var PQ={bx:'Wo liegen die sauberen Spitzen?',vo:'Wo liest du das eingestellte Volumen ab?',dr:'Welches Teil bewegt den Kolben und hat zwei Druckpunkte?',sp:'Welches Teil taucht in die Flüssigkeit und wird für jede Probe gewechselt?',gr:'Wo sitzen Kolben und Luftpolster?',ab:'Welcher Knopf schiebt die Spitze ab, ohne dass du sie anfasst?'};
+SC3.pipq=function(b,sp){SC3.pip(b,sp,true)};
+SC3.pip=function(b,sp,quiz){kc3Run({kind:'pip',info:PINFO,order:['bx','vo','dr','sp','gr','ab'],qtxt:PQ,home:[.4,.6,11.4,2.4,-.2,0],homeTxt:'<b>So pipettierst du:</b> Spitze aufstecken, Volumen einstellen, Taste bis zum 1. Anschlag, eintauchen, langsam loslassen, im Zielgefäß bis zum 2. Anschlag drücken, Spitze abwerfen.',qkey:'qpip',toast:'💧 Pipetten-Quiz geschafft',qtitle:'3D-Quiz: Pipette',build:pipBuild,sh:7},quiz)};
+function pipBuild(K){var S=K.S,G=KD3,PI=Math.PI,root=K.root,add=K.add,grp=K.grp,DK=K.DK,WH=K.WH,TL=K.TL,mk=K.mk,BX=K.BX,P=K.P,tx=K.tx,ui=K.ui,SC=.8;
+ var HOME=[-.2,1.9,-1.5],SRC=[-1.5,0,.5],DST=[1.5,0,.5],WST=[3.0,1.7,-1.6];
+ var ST={tip:true,vol:100,stage:0,pos:HOME.slice(),tgt:null,q:[],pl:0,plT:0,liq:0,air:false,fast:false,depth:1,pr:1,asp:0,res:null,srcF:.8,dstF:0,errs:{},out:false,drop:false,bub:false,cb:null,tips:12};
+ var pDr=K.part('dr',[0,0,0],[.5,.45,7.5,4.3,-.2,-1.5],.7),pVo=K.part('vo',[0,0,0],[.35,.45,6.0,4.0,-.2,-1.5],.65),pGr=K.part('gr',[0,0,0],[.45,.55,8.2,3.6,-.2,-1.5],.8),pAb=K.part('ab',[0,0,0],[.6,.5,6.4,4.4,-.2,-1.5],.6),pSp=K.part('sp',[0,0,0],[.35,.4,6.0,2.4,-.2,-1.5],.7),pBx=K.part('bx',[-3,.45,-1.0],[.5,.7,7.6,.4,-3,-1],.9);
+ /* Pipette in lokalen Koordinaten, Ursprung = Spitzenende */
+ var pg=grp({p:HOME.slice(),s:[SC,SC,SC]}),tipG=S.group({},pg);
+ var tg=S.add(G.lathe([[.012,0],[.03,.2],[.055,.62],[.085,1.1],[.0,1.1]],24,true),{col:[.88,.95,1],alpha:.3,rough:.05,wet:1,two:1,cast:0,order:6,spec:1.5},tipG);
+ var tl=S.add(G.cyl(.03,1,14),{col:[.98,.8,.3],alpha:.85,rough:.15,wet:.8,cast:0,order:4,p:[0,.2,0],s:[1,.001,1],visible:false},tipG);
+ var bub=S.add(G.sphere(.035,10,8),{col:[1,1,1],alpha:.9,unlit:1,cast:0,order:8,p:[0,.7,0],visible:false},tipG);
+ pSp.nodes.push(tg);
+ K.an(pSp,G.cyl(.09,.7,20),mk(WH,{col:[.78,.8,.84],metal:.5,p:[0,1.35,0]}),pg);
+ K.an(pGr,G.lathe([[.1,1.6],[.17,1.8],[.19,2.2],[.19,3.5],[.15,3.65],[0,3.65]],32,true),mk(WH,{col:[.9,.93,.96],rough:.35,spec:.7}),pg);
+ K.an(pGr,G.cyl(.195,.5,32,false),mk(TL,{p:[0,2.35,0]}),pg);
+ K.an(pAb,G.cyl(.2,.08,18),mk({col:[.9,.3,.3],rough:.4},{p:[.2,3.62,0]}),pg);
+ K.an(pAb,G.cyl(.025,1.9,8),mk(DK,{p:[.19,2.65,0]}),pg);
+ var plg=S.group({p:[0,0,0]},pg);K.an(pDr,G.cyl(.05,.5,10),mk(DK,{p:[0,3.9,0]}),plg);K.an(pDr,G.cyl(.17,.26,24),mk({col:[.12,.14,.2],rough:.4,spec:.6},{p:[0,4.15,0]}),plg);
+ var vc=cvs3(256,128),vt=S.texture(vc);var vq=K.quad(.34,.4,vt,{p:[0,2.85,.195]},pg);pVo.nodes.push(vq);
+ K.an(pVo,G.torus(.16,.03,24,8),mk(TL,{p:[0,3.25,0],r:[PI/2,0,0]}),pg);
+ function vdraw(){var c=vc.getContext('2d');c.fillStyle='#e8efe8';c.fillRect(0,0,256,128);c.fillStyle='#111';c.font='700 92px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(String(ST.vol),128,68);c.font='700 24px sans-serif';c.fillText('µL',226,104);S.update(vt,vc)}
+ /* Umgebung: Spitzenbox, Röhrchen, Abfall */
+ var bx=grp({p:[-3,0,-1]});S.add(BX(1.2,.04,.8),mk({col:[.35,.55,.75],rough:.4},{p:[0,.36,0]}),bx);
+ var tipsN=[],i,j,bxb=S.add(BX(1.3,.34,.9),mk({col:[.9,.92,.95],rough:.4},{p:[0,.17,0]}),bx);for(i=0;i<4;i++)for(j=0;j<3;j++){tipsN.push(S.add(G.lathe([[.012,0],[.03,.2],[.055,.62],[.085,.7],[0,.7]],14,true),{col:[.96,.9,.4],alpha:.8,rough:.3,p:[-.45+i*.3,.38,-.28+j*.28],cast:0},bx))}
+ pBx.nodes.push(bxb);
+ var rk=grp({p:[0,0,.5]});S.add(BX(4.2,.12,.7),mk({col:[.5,.34,.2],rough:.7,spec:.2},{p:[0,.06,0]}),rk);
+ var TS=kc3Tube(K,rk,SRC[0],0,1.0,[.2,.5,.9]),TD=kc3Tube(K,rk,DST[0],0,1.0,[.9,.3,.3]);TS.g.p[1]=.12;TD.g.p[1]=.12;
+ function liq(T,f,col){var n=T.n.ser,hh=T.L*f;if(hh<.01){n.visible=false;return}n.visible=true;n.col=col;n.s=[1,hh,1];n.p=[0,T.y0+hh/2,0]}
+ var AMB=[.98,.78,.3];liq(TS,ST.srcF,AMB);liq(TD,0,AMB);
+ var lb=function(t,x,col){var c=cvs3(256,96),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,96);g.fillStyle=col;g.font='700 52px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,50);K.flat(.8,.3,S.texture(c),{p:[x,.14,.45]},rk)};lb('Probe',SRC[0],'#a21caf');lb('Ziel',DST[0],'#0f766e');
+ var ws=grp({p:[WST[0],0,WST[2]]});S.add(G.lathe([[.55,1.1],[.55,.05],[.45,0],[0,0]],36,true),LB3.GL({p:[0,0,0]}),ws);LB3.rim(S,ws,.55,1.1);
+ P.flask(S,root,-3.7,1.9,[.5,.85,.55]);P.bottle(S,root,3.6,.9,[.55,.32,.1],[.08,.08,.09]);P.beaker(S,root,3.4,1.9,[.7,.85,.95],.8);
+ /* Bewegung */
+ function ease(a,b,u){var k=u*u*(3-2*u);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+ function move(list,cb){ST.q=list.slice();ST.cb=cb||null;ST.seg=null}
+ function over(p,y){return [p[0],y,p[2]+0]}
+ function src(d){return [SRC[0],d==='f'?.93:d==='d'?.3:.72,SRC[2]]}
+ function msg(h){tx.innerHTML=h}
+ function sync(){var f=ST.liq;if(f<.01){tl.visible=false}else{tl.visible=true;tl.s=[1,f*.75,1];tl.p=[0,.05+f*.375,0]}bub.visible=!!(ST.bub&&f>.05);tipG.visible=ST.tip;
+  var tp=tipsN,k;for(k=0;k<tp.length;k++)tp[k].visible=k<ST.tips;liq(TS,ST.srcF,AMB);liq(TD,ST.dstF,AMB)}
+ function btns(list){var h=K.modeBar('t'),s=ST.stage;list.forEach(function(b){h+='<button class="go2 cxb" data-t="'+b[0]+'">'+b[1]+'</button>'});ui.innerHTML=h;var sl=$('#v3s');sl.hidden=false;sl.innerHTML='<div class="chs"><label>Volumen <b id="pvv">'+ST.vol+' µL</b><input id="pv" type="range" min="20" max="200" step="5" value="'+ST.vol+'"'+(ST.stage>0&&ST.stage<7?' disabled':'')+'></label></div>';$('#pv').oninput=function(){ST.vol=+this.value;$('#pvv').textContent=ST.vol+' µL';vdraw()};vdraw()}
+ function stage(n){ST.stage=n;var L=[[],[['tip','1 Spitze aufstecken']],[['p1','2 Taste bis 1. Anschlag'],['p2','2 Taste bis 2. Anschlag']],[['dF','3 Eintauchen: ganz knapp'],['dO','3 Eintauchen: etwa 3 mm'],['dD','3 Eintauchen: tief']],[['rS','4 Langsam loslassen'],['rF','4 Schnell loslassen']],[['go','5 Zum Zielgefäß']],[['x1','6 Bis 1. Anschlag drücken'],['x2','6 Bis 2. Anschlag drücken']],[['eject','7 Spitze abwerfen']],[['again','Nochmal']]];
+  btns(L[n===0?1:n]);var t={1:'<b>Schritt 1:</b> Stelle mit dem Schieber das Volumen ein und stecke dann eine neue Spitze auf. Ohne Spitze darfst du nie pipettieren.',2:'<b>Schritt 2:</b> Drücke die Taste, bevor du in die Flüssigkeit gehst. Bis wohin? Beim Aufziehen gilt der 1. Anschlag.',3:'<b>Schritt 3:</b> Wie tief taucht die Spitze in die Probe? Zu flach zieht Luft, zu tief bleibt außen Flüssigkeit hängen.',4:'<b>Schritt 4:</b> Jetzt ziehst du die Flüssigkeit auf. Wie lässt du die Taste los?',5:'<b>Schritt 5:</b> Die Spitze ist gefüllt. Bring die Pipette zum Zielgefäß und halte sie dabei senkrecht.',6:'<b>Schritt 6:</b> Gib die Flüssigkeit ab. Wie weit drückst du die Taste?',7:'<b>Schritt 7:</b> Wirf die gebrauchte Spitze über dem Abfallgefäß ab.'};if(t[n])msg(t[n])}
+ function resetTry(){ST.tip=false;ST.liq=0;ST.air=false;ST.bub=false;ST.srcF=.8;ST.dstF=0;ST.out=false;ST.res=null;ST.tips=12;ST.plT=0;ST.pos=HOME.slice();ST.q=[];ST.drop=false;sync();stage(1)}
+ function resetX(){ST.tip=true;ST.liq=0;ST.bub=false;ST.srcF=.8;ST.dstF=0;ST.plT=0;ST.pos=HOME.slice();ST.q=[];ST.tips=11;ST.stage=0;sync()}
+ function result(){var v=ST.asp*(ST.pr===2?1:1),del=ST.delivered,e=(del-ST.vol)/ST.vol*100,ab=Math.abs(e),h='<b>Ergebnis:</b> Gewünscht '+ST.vol+' µL, abgegeben etwa '+kc3Fm(del,1)+' µL ('+(e>=0?'+':'−')+kc3Fm(ab,1)+' %). ';
+  h+=ab<=2?'<b>Sehr genau.</b> So arbeitet man in der Routine.':ab<=5?'<b>Noch akzeptabel,</b> aber nicht optimal.':'<b>Zu ungenau,</b> das würde den Messwert verfälschen.';
+  var w=[];if(ST.errs.p2)w.push('Beim Aufziehen bis zum 2. Anschlag gedrückt: Es wird zu viel aufgenommen. Aufziehen immer ab dem 1. Anschlag.');if(ST.errs.fl)w.push('Zu flach eingetaucht: Es wurde Luft mit angesaugt. Etwa 3 mm tief eintauchen.');if(ST.errs.dp)w.push('Zu tief eingetaucht: Außen haftet Flüssigkeit an der Spitze und wird mit abgegeben. Nur etwa 3 mm tief eintauchen.');if(ST.errs.fa)w.push('Zu schnell losgelassen: Die Flüssigkeit spritzt und Blasen entstehen. Die Taste gleichmäßig und langsam loslassen.');if(ST.errs.x1)w.push('Beim Abgeben nur bis zum 1. Anschlag gedrückt: Ein Rest bleibt in der Spitze. Zum Schluss immer bis zum 2. Anschlag.');
+  if(w.length)h+='<br>'+w.join('<br>');else h+='<br>Alle Schritte waren richtig: Taste bis 1. Anschlag, etwa 3 mm eintauchen, langsam loslassen, bis 2. Anschlag abgeben.';msg(h)}
+ return {
+  tryEnter:function(){K.view=k3cam(S,.4,.6,K.NA?11.2:10.4,2.2,0,-.3);ST.errs={};resetTry()},
+  tryLeave:function(){var s=$('#v3s');s.hidden=true;s.innerHTML='';resetX()},
+  onPick:function(id){},
+  tryBtn:function(bn){var t=bn.dataset.t;if(ST.q.length||ST.busy){msg('<b>Einen Moment,</b> die Pipette bewegt sich noch.');return}
+   if(t==='again'){ST.errs={};resetTry();return}
+   if(t==='tip'){move([{to:[-3,1.9,-1.0],t:.8},{to:[-3,.22,-1.0],t:.8,fn:function(){ST.tips=Math.max(0,ST.tips-1);ST.tip=true;sync()}},{to:HOME.slice(),t:.9}],function(){stage(2)});return}
+   if(t==='p1'){ST.pr=1;ST.plT=.22;ST.busy=1;setTimeout(function(){ST.busy=0;stage(3)},600);return}
+   if(t==='p2'){ST.pr=2;ST.errs.p2=1;ST.plT=.42;ST.busy=1;setTimeout(function(){ST.busy=0;stage(3)},600);return}
+   if(t==='dF'||t==='dO'||t==='dD'){var d=t==='dF'?'f':t==='dD'?'d':'o';ST.depth=d;if(d==='f')ST.errs.fl=1;if(d==='d')ST.errs.dp=1;move([{to:[SRC[0],1.9,SRC[2]],t:.8},{to:src(d),t:.8}],function(){stage(4)});sync();return}
+   if(t==='rS'||t==='rF'){var slow=t==='rS';if(!slow)ST.errs.fa=1;ST.plT=0;var v=ST.vol*(ST.pr===2?1.08:1)*(ST.depth==='f'?.9:ST.depth==='d'?1.03:1)*(slow?1:.94);ST.asp=v;ST.bub=ST.depth==='f'||!slow;ST.aim=Math.min(1,v/200*.95+.05);ST.fill={t:0,d:slow?1.8:.5};ST.busy=1;ST.fillCb=function(){ST.busy=0;ST.srcF=Math.max(.2,.8-ST.vol/200*.35);sync();stage(5);msg('<b>Aufgezogen:</b> '+kc3Fm(v,1)+' µL sind in der Spitze. '+(ST.depth==='d'?'Außen hängt noch Flüssigkeit an der Spitze. ':'')+(ST.bub?'Du siehst Luftblasen in der Spitze. ':'')+'Weiter zum Zielgefäß.')};sync();return}
+   if(t==='go'){move([{to:[SRC[0],1.9,SRC[2]],t:.8},{to:[DST[0],1.9,DST[2]],t:1.1},{to:[DST[0],.62,DST[2]],t:.8}],function(){stage(6)});return}
+   if(t==='x1'||t==='x2'){var full=t==='x2';if(!full)ST.errs.x1=1;ST.plT=full?.42:.22;var out=ST.asp*(full?1:.95)+(ST.depth==='d'?ST.vol*.03:0);ST.delivered=out;ST.busy=1;ST.keep=full?0:.05*ST.liq;ST.emp={t:0};setTimeout(function(){ST.busy=0;ST.emp=null;ST.dstF=Math.min(.9,out/200*.5);ST.liq=ST.keep;sync();stage(7)},1200);return}
+   if(t==='eject'){move([{to:[DST[0],1.9,DST[2]],t:.8},{to:[WST[0],WST[1],WST[2]],t:1.1}],function(){ST.tip=false;ST.liq=0;ST.bub=false;sync();move([{to:HOME.slice(),t:1}],function(){ST.stage=8;btns([['again','Nochmal']]);result()})});return}}
+  ,
+  frame:function(dt,t){var q=ST.q;
+   if(q.length){var s=q[0];if(!ST.seg){ST.seg={a:ST.pos.slice(),u:0}}ST.seg.u+=dt/s.t;var u=Math.min(1,ST.seg.u);ST.pos=ease(ST.seg.a,s.to,u);if(u>=1){ST.seg=null;q.shift();if(s.fn)s.fn();if(!q.length&&ST.cb){var c=ST.cb;ST.cb=null;c()}}}
+   pg.p=ST.pos.slice();ST.pl+=(ST.plT-ST.pl)*Math.min(1,dt*7);plg.p=[0,-ST.pl,0];
+   if(ST.fill){ST.fill.t+=dt/ST.fill.d;var u2=Math.min(1,ST.fill.t);ST.liq=ST.aim*u2;if(u2>=1){ST.fill=null;var cb=ST.fillCb;ST.fillCb=null;if(cb)cb()}else sync()}
+   if(ST.emp){ST.emp.t+=dt/1.0;var u3=Math.min(1,ST.emp.t);ST.liq=Math.max(ST.keep||0,ST.aim*(1-u3));if(u3>=1){ST.emp=null}sync()}
+   var py=ST.pos,a=[pDr,pVo,pGr,pAb,pSp],o=[[0,4.15],[0,2.85],[0,2.3],[.2,3.62],[0,.45]],i;for(i=0;i<5;i++){a[i].a[0]=py[0]+o[i][0]*SC;a[i].a[1]=py[1]+o[i][1]*SC-(i===0?ST.pl*SC:0);a[i].a[2]=py[2]}}
+ }}
+
+/* ===== a90: KC-3D-Labor: Szene Urinstatus mit Teststreifen ===== */
+var UINFO={
+ be:['🥤','Urinprobe im Becher',[['Aufgabe','Frischer Mittelstrahlurin in einem sauberen Becher. Notiere zuerst Farbe und Trübung.'],['Frische','Der Urin sollte nicht älter als etwa 2 Stunden sein. Sonst vermehren sich Bakterien, der pH steigt und Zucker wird abgebaut.'],['Merke','Vor dem Eintauchen die Probe gut durchmischen. Farbe und Trübung erzählen schon etwas: dunkel bei Bilirubin, rötlich bei Blut, trüb bei Infekt.']],'Urinprobe'],
+ do:['🧴','Streifendose',[['Aufgabe','Die Dose schützt die Teststreifen vor Feuchtigkeit und Licht. Im Deckel liegt ein Trockenmittel.'],['Umgang','Nimm nur einen Streifen heraus und verschließe die Dose sofort wieder. Nie die Testfelder anfassen.'],['Merke','Verfalldatum beachten. Mit Kontrollurin prüfst du, ob die Streifen noch richtig reagieren.']],'Streifendose'],
+ st:['📏','Teststreifen',[['Aufgabe','Auf dem Kunststoffstreifen sitzen mehrere Testfelder. Jedes enthält ein Reagenz für einen Wert: Glucose, Bilirubin, Keton, spezifisches Gewicht, Blut, pH, Eiweiß, Urobilinogen, Nitrit und Leukozyten.'],['Handhabung','Kurz eintauchen, den Rand am Becher abstreifen und die Kante auf Papier abtupfen. Dann waagerecht ablegen.'],['Merke','Nicht zu lange eintauchen, sonst werden die Reagenzien ausgewaschen. Nicht senkrecht halten, sonst laufen die Felder ineinander.']],'Streifen'],
+ uh:['⏱️','Stoppuhr',[['Aufgabe','Jedes Testfeld braucht seine eigene Reaktionszeit, vom Eintauchen an gerechnet.'],['Beispiel','Glucose etwa 30 Sekunden, Blut und pH etwa 60 Sekunden, Leukozyten etwa 120 Sekunden. Die genauen Zeiten stehen auf der Packung.'],['Merke','Zu früh abgelesen fehlen Farbe und Wert. Viel zu spät abgelesen kann die Farbe weiterlaufen.']],'Stoppuhr'],
+ fb:['🎨','Farbskala',[['Aufgabe','Du vergleichst die Farbe jedes Testfelds mit der Skala auf der Dose. Jede Farbe steht für eine Stufe oder einen Wert.'],['Ablesen','Bei gutem Licht und mit waagerechtem Streifen direkt neben der Skala vergleichen. Jedes Feld zu seiner Zeit.'],['Merke','Die Skala gehört zur Packung und zum Hersteller. Streifen und Skala nie mischen. Die Farben hier sind nur ein Beispiel.']],'Farbskala']};
+var UQ={be:'Wo liegt die Urinprobe, die du untersuchst?',do:'Wo bewahrst du die Teststreifen trocken auf?',st:'Welches Teil trägt die Testfelder für Glucose, Eiweiß, Blut und andere Werte?',uh:'Womit hältst du die Reaktionszeit der Felder ein?',fb:'Womit vergleichst du die Farbe der Testfelder?'};
+var UT=[
+ {k:'glc',n:'Glucose',t:30,L:['negativ','+','++','+++','++++'],C:['#7fc8c4','#8bc48a','#b9b96b','#c49358','#9c6038'],m:'Zucker im Urin tritt auf, wenn der Blutzucker über die Nierenschwelle steigt (etwa 180 mg/dL), zum Beispiel bei Diabetes mellitus.'},
+ {k:'bil',n:'Bilirubin',t:30,L:['negativ','+','++','+++'],C:['#f2e5c8','#e5c9a6','#d8a98c','#c58a79'],m:'Bilirubin im Urin weist auf einen Gallestau oder einen Leberzellschaden hin. Der Urin ist oft bierbraun, der Schaum gelb.'},
+ {k:'ket',n:'Keton',t:40,L:['negativ','+','++','+++'],C:['#f1dcc0','#e9bab4','#d88aa2','#a8427a'],m:'Ketonkörper entstehen bei Hunger oder wenn Zucker nicht verwertet werden kann. Bei Diabetes kann das auf eine Ketoazidose hinweisen.'},
+ {k:'sg',n:'Spez. Gewicht',t:45,L:['1,000','1,005','1,010','1,015','1,020','1,030'],C:['#3e86a2','#5c9f9a','#86b08a','#b0be78','#d2c867','#e0c654'],m:'Das spezifische Gewicht zeigt, wie konzentriert der Urin ist. Hohe Werte sprechen für wenig getrunken oder viel gelöste Stoffe (zum Beispiel Zucker), um 1,010 für eine Niere, die nicht mehr konzentriert.'},
+ {k:'bld',n:'Blut',t:60,L:['negativ','Spur','+','++','+++'],C:['#e8d97c','#cfd47c','#a9c97c','#6fb07a','#2f7d63'],m:'Blut im Urin kann von Nieren, Harnleiter, Blase oder Harnröhre kommen: Entzündung, Steine oder Verletzung.'},
+ {k:'ph',n:'pH',t:60,L:['5','6','6,5','7','8','9'],C:['#e87a2c','#efa534','#c9b93c','#8fb04a','#5a9e6a','#3d7f8e'],m:'Frischer Urin ist meist leicht sauer. Ein hoher pH passt zu Bakterien, die Harnstoff spalten, oder zu altem Urin.'},
+ {k:'pro',n:'Eiweiß',t:60,L:['negativ','Spur','+','++','+++'],C:['#e8eb8a','#d3e08a','#b8d68f','#8fc79c','#5eb2a3'],m:'Eiweiß im Urin zeigt oft eine geschädigte Nierenfilterung an, kann aber auch bei Infekt oder nach Anstrengung auftreten.'},
+ {k:'uro',n:'Urobilinogen',t:60,L:['normal','+','++','+++'],C:['#f4d2b4','#f0b898','#e8987f','#d97566'],m:'Mehr Urobilinogen entsteht bei Leberzellschaden oder vermehrtem Abbau roter Blutkörperchen.'},
+ {k:'nit',n:'Nitrit',t:60,L:['negativ','positiv'],C:['#fbf6ee','#ee9fb7'],m:'Nitrit entsteht, wenn bestimmte Bakterien (zum Beispiel E. coli) Nitrat umbauen. Ein positives Feld spricht für einen Harnwegsinfekt.'},
+ {k:'leu',n:'Leukozyten',t:120,L:['negativ','+','++','+++'],C:['#f4efe0','#e0cce6','#c09ccc','#8c55a2'],m:'Leukozyten im Urin sprechen für eine Entzündung der Harnwege oder der Niere.'}];
+var UC=[
+ {n:'Gesunder Urin',c:[.98,.9,.55],v:{glc:0,bil:0,ket:0,sg:4,bld:0,ph:1,pro:0,uro:0,nit:0,leu:0},d:'Alle Felder liegen im Normalbereich. Das passt zu einem unauffälligen Urin.'},
+ {n:'Harnwegsinfekt',c:[.9,.82,.5],v:{glc:0,bil:0,ket:0,sg:3,bld:1,ph:4,pro:1,uro:0,nit:1,leu:3},d:'Leukozyten und Nitrit sind positiv, dazu etwas Eiweiß und Blut: Das passt zu einem bakteriellen Harnwegsinfekt, zum Beispiel einer Blasenentzündung.'},
+ {n:'Entgleister Diabetes',c:[.99,.93,.6],v:{glc:3,bil:0,ket:2,sg:5,bld:0,ph:0,pro:0,uro:0,nit:0,leu:0},d:'Viel Glucose und Ketonkörper, hohes spezifisches Gewicht und ein saurer pH: Das passt zu einem entgleisten Diabetes mit Ketoazidose.'},
+ {n:'Nierenentzündung (Glomerulonephritis)',c:[.82,.5,.3],v:{glc:0,bil:0,ket:0,sg:2,bld:3,ph:2,pro:4,uro:0,nit:0,leu:0},d:'Viel Eiweiß und Blut bei niedrigem spezifischem Gewicht: Das passt zu einer Schädigung der Nierenfilter, wie bei einer Glomerulonephritis.'},
+ {n:'Leberschaden',c:[.7,.45,.15],v:{glc:0,bil:2,ket:0,sg:4,bld:0,ph:2,pro:0,uro:2,nit:0,leu:0},d:'Bilirubin und Urobilinogen sind erhöht, der Urin ist dunkel: Das passt zu einem Leberzellschaden, zum Beispiel einer Hepatitis.'},
+ {n:'Nierenstein',c:[.95,.6,.5],v:{glc:0,bil:0,ket:0,sg:4,bld:4,ph:2,pro:1,uro:0,nit:0,leu:1},d:'Deutlich Blut bei sonst kaum verändertem Befund: Das passt zu einem Nierenstein, der die Harnwege reizt.'}];
+SC3.ustq=function(b,sp){SC3.ust(b,sp,true)};
+SC3.ust=function(b,sp,quiz){kc3Run({kind:'ust',info:UINFO,order:['be','do','st','uh','fb'],qtxt:UQ,home:[.15,.8,10.6,.9,-.1,-.2],homeTxt:'<b>So gehst du vor:</b> Probe ansehen, Streifen kurz eintauchen, Rand abstreifen und abtupfen, waagerecht neben die Skala legen und jedes Feld zu seiner Zeit ablesen.',qkey:'qust',toast:'🧪 Urinstatus-Quiz geschafft',qtitle:'3D-Quiz: Urinstatus',build:ustBuild,sh:7},quiz)};
+function ustBuild(K){var S=K.S,G=KD3,PI=Math.PI,root=K.root,add=K.add,grp=K.grp,DK=K.DK,WH=K.WH,TL=K.TL,mk=K.mk,BX=K.BX,P=K.P,tx=K.tx,ui=K.ui;
+ var CUP=[-2.6,0,.6],REST=[-1.7,.07,-.8];
+ var ST={c:null,stage:0,time:0,run:false,hl:-1,sel:-1,ok:{},wr:0,done:false,pose:{p:REST.slice(),rz:0,rx:0},q:[],seg:null,cb:null,blot:false,dipped:false,dev:0};
+ var pBe=K.part('be',[CUP[0],.9,CUP[2]],[.35,.6,6.2,.9,CUP[0],CUP[2]],.9),pDo=K.part('do',[-3.7,.8,-1.0],[.4,.6,6.4,.8,-3.5,-1.0],.8),pSt=K.part('st',[0,.1,REST[2]],[.1,1.05,6.0,.1,-.4,REST[2]+.1],1.1),pUh=K.part('uh',[2.6,.5,-.6],[-.4,.6,6.0,.5,2.6,-.6],.7),pFb=K.part('fb',[0,1.0,-2.3],[0,.5,7.4,1.0,0,-2.0],1.3);
+ /* Farbskala */
+ var cc=cvs3(640,460),ct=S.texture(cc);
+ function chart(){var c=cc.getContext('2d');c.fillStyle='#fdfcf8';c.fillRect(0,0,640,460);c.fillStyle='#334155';c.font='700 22px sans-serif';c.textBaseline='middle';c.fillText('Farbskala (Beispiel)',16,24);
+  UT.forEach(function(T,i){var y=48+i*40;if(ST.hl===i){c.fillStyle='#fde68a';c.fillRect(4,y-2,632,38)}c.fillStyle='#1e293b';c.font='700 17px sans-serif';c.textAlign='left';c.fillText(T.n,12,y+18);
+   var w=Math.min(72,Math.floor(410/T.C.length)-4),x0=632-T.C.length*(w+4);T.C.forEach(function(col,j){c.fillStyle=col;c.fillRect(x0+j*(w+4),y,w,34);c.strokeStyle='rgba(0,0,0,.25)';c.strokeRect(x0+j*(w+4)+.5,y+.5,w-1,33);var lum=parseInt(col.slice(1,3),16)*.3+parseInt(col.slice(3,5),16)*.59+parseInt(col.slice(5,7),16)*.11;c.fillStyle=lum>150?'#1e293b':'#fff';c.font='700 13px sans-serif';c.textAlign='center';c.fillText(T.L[j],x0+j*(w+4)+w/2,y+18)});c.textAlign='left'});S.update(ct,cc)}
+ var card=grp({p:[0,1.05,-2.35],r:[-.2,0,0]});pFb.nodes.push(S.add(BX(2.8,2.0,.08),mk({col:[.9,.92,.95],rough:.5},{p:[0,0,0]}),card));var cq=K.quad(2.6,1.88,ct,{p:[0,0,.05],unlit:1},card);S.add(BX(.9,.5,.5),mk(DK,{p:[0,-.8,-.3]}),card);
+ chart();
+ /* Becher */
+ var cup=grp({p:CUP});S.add(G.lathe([[.62,1.75],[.62,.06],[.55,0],[0,0]],40,true),LB3.GL({p:[0,0,0]}),cup);LB3.rim(S,cup,.62,1.75);var ul=S.add(G.cyl(.56,1.5,36),{col:[.98,.9,.55],alpha:.85,rough:.15,wet:.8,sss:.5,cast:0,order:4,p:[0,.8,0]},cup);pBe.nodes.push(ul);
+ S.add(G.cyl(.64,.2,36,false),{col:[.2,.5,.8],rough:.6,two:1,p:[0,1.55,0]},cup);
+ /* Dose */
+ var ds=grp({p:[-3.7,0,-1.0]});pDo.nodes.push(S.add(G.cyl(.34,1.5,28),mk({col:[.95,.95,.97],rough:.4},{p:[0,.75,0]}),ds));S.add(G.cyl(.37,.3,28),mk({col:[.15,.5,.75],rough:.4},{p:[0,1.62,0]}),ds);S.add(G.cyl(.345,.7,28,false),mk({col:[.2,.55,.4],rough:.5},{p:[0,.7,0]}),ds);
+ /* Tuch */
+ S.add(BX(1.3,.05,1.0),mk({col:[.96,.96,.97],rough:.9},{p:[1.5,.025,1.1],r:[0,.2,0]}),root);
+ /* Stoppuhr */
+ var sw=grp({p:[2.6,0,-.6],r:[0,-.4,0]});S.add(BX(1.1,.3,.7),mk(DK,{p:[0,.15,0]}),sw);var wc=cvs3(256,128),wt=S.texture(wc);pUh.nodes.push(K.quad(.9,.45,wt,{p:[0,.34,0],r:[-PI/2,0,0]},sw));
+ function wdraw(){var c=wc.getContext('2d');c.fillStyle='#08150f';c.fillRect(0,0,256,128);c.fillStyle='#4ade80';c.font='700 72px monospace';c.textAlign='center';c.textBaseline='middle';var s=Math.floor(ST.time),m=Math.floor(s/60),r=s%60;c.fillText((m<10?'0':'')+m+':'+(r<10?'0':'')+r,128,64);S.update(wt,wc)}
+ /* Streifen */
+ var sg=grp({p:REST.slice(),s:[1.5,1.5,1.5]});pSt.nodes.push(S.add(BX(.9,.03,.2),mk({col:[.96,.96,.98],rough:.4},{p:[.45,0,0]}),sg));S.add(BX(1.25,.03,.2),mk({col:[.96,.96,.98],rough:.4},{p:[1.35,0,0]}),sg);
+ var pads=UT.map(function(T,i){return S.add(BX(.1,.034,.17),mk({col:[.9,.9,.8],rough:.7,spec:.1},{p:[.9+i*.112,.03,0]}),sg)});
+ P.flask(S,root,3.6,1.2,[.5,.85,.55]);P.beaker(S,root,3.2,2.0,[.7,.85,.95],.8);P.bottle(S,root,3.7,-1.9,[.55,.32,.1],[.08,.08,.09]);
+ var PC0=hx('#ebe6cf');function pcol(i){var T=UT[i],fin=hx(T.C[ST.c.v[T.k]]),u=ST.dipped?cl01(ST.time/T.t):0;u=u*u*(3-2*u);return cm3(PC0,fin,u)}
+ function setPads(){UT.forEach(function(T,i){pads[i].col=pcol(i)})}
+ function setPose(){var p=ST.pose;sg.p=p.p.slice();sg.r=[p.rx,0,p.rz]}
+ function msg(h){tx.innerHTML=h}
+ function newCase(){var c;do{c=UC[Math.floor(Math.random()*UC.length)]}while(UC.length>1&&c===ST.c);ST.c=c;ul.col=c.c.slice();ul.alpha=c.n==='Harnwegsinfekt'?.97:.85;ST.stage=1;ST.time=0;ST.run=false;ST.dipped=false;ST.blot=false;ST.ok={};ST.wr=0;ST.hl=-1;ST.sel=-1;ST.done=false;ST.pose={p:REST.slice(),rz:0,rx:0};ST.q=[];chart();setPose();setPads();wdraw()}
+ function go(list,cb){ST.q=list.slice();ST.cb=cb||null;ST.seg=null}
+ function lift(p,rz,rx,t,fn){return {to:p,rz:rz,rx:rx||0,t:t,fn:fn}}
+ function pace(){return ST.run?'':''}
+ function btns(list){var h=K.modeBar('t');list.forEach(function(b){h+='<button class="go2 cxb" data-t="'+b[0]+'"'+(b[2]?' aria-pressed="true"':'')+'>'+b[1]+'</button>'});ui.innerHTML=h;var sl=$('#v3s');sl.hidden=true;sl.innerHTML=''}
+ function stage(n){ST.stage=n;
+  if(n===1){btns([['dip','1 Streifen kurz eintauchen'],['new','Andere Probe']]);msg('<b>Neue Probe:</b> Sieh dir Farbe und Trübung des Urins an. Dann tauche den Streifen kurz ein. Dabei startet die Stoppuhr.')}
+  else if(n===2){btns([['blot','2 Rand abstreifen und abtupfen']]);msg('<b>Schritt 2:</b> Streife den Rand am Becher ab und tupfe die Kante des Streifens auf Papier ab. Sonst laufen die Felder ineinander. Die Uhr läuft schon.')}
+  else if(n===3){readUI()}}
+ var short=function(T){return T.n.replace('Spez. Gewicht','Spez. Gew.')};
+ function readUI(){var h=K.modeBar('t'),done=Object.keys(ST.ok).length;h+='<div class="cxs">Wähle ein Testfeld zum Ablesen (jedes zu seiner Zeit). Abgelesen: '+done+' von 10</div>';UT.forEach(function(T,i){var d=ST.ok[T.k];h+='<button class="go2 cxb" data-t="pad:'+i+'" aria-pressed="'+(ST.sel===i)+'">'+(d===1?'✓ ':d===2?'✗ ':'')+short(T)+'</button>'});
+  if(ST.sel>=0&&ST.ok[UT[ST.sel].k]==null){var T=UT[ST.sel];h+='<div class="cxs" style="margin-top:6px">Welche Farbe passt zu '+T.n+'?</div><div class="ustw">'+T.C.map(function(col,j){var lum=parseInt(col.slice(1,3),16)*.3+parseInt(col.slice(3,5),16)*.59+parseInt(col.slice(5,7),16)*.11;return '<button class="ustb" data-t="sw:'+j+'" style="background:'+col+';color:'+(lum>150?'#1e293b':'#fff')+'" aria-label="'+T.L[j]+'">'+T.L[j]+'</button>'}).join('')+'</div>'}
+  if(ST.done)h+='<button class="go2 cxb" data-t="new">Neue Probe</button>';ui.innerHTML=h}
+ function finish(){ST.done=true;var ok=0,ab=[],k;UT.forEach(function(T){if(ST.ok[T.k]===1)ok++;if(ST.c.v[T.k]>(T.k==='ph'||T.k==='sg'?-1:0)){var g=ST.c.v[T.k],norm=T.k==='ph'?(g>=0&&g<=3):T.k==='sg'?(g>=2&&g<=4):g===0;if(!norm)ab.push('<b>'+T.n+' '+T.L[g]+':</b> '+T.m)}});
+  var h='<b>Fertig: '+ok+' von 10 Feldern richtig abgelesen'+(ST.wr?' (mit '+ST.wr+' Fehlversuchen)':'')+'.</b> ';if(ab.length)h+='<br>Auffällig: '+ab.join('<br>');h+='<br><b>Gesamtbild:</b> '+ST.c.d;msg(h);readUI();
+  try{if(ok>=9){var Z=kcS();Z.pts=(Z.pts|0)+ok;Z.qust2=(Z.qust2|0)+1;kcSave()}}catch(e){}}
+ function pickPad(i){var T=UT[i];if(ST.time<T.t){msg('<b>Zu früh für '+T.n+'.</b> Dieses Feld braucht etwa '+T.t+' Sekunden, die Uhr zeigt erst '+Math.floor(ST.time)+'. Warte noch etwas oder lies ein anderes Feld ab.');ST.sel=-1;ST.hl=-1;chart();readUI();return}
+  ST.sel=i;ST.hl=i;chart();msg('<b>'+T.n+':</b> Vergleiche die Farbe des Feldes am Streifen mit der Skala und wähle die passende Farbe.');readUI()}
+ function pickSw(j){var i=ST.sel;if(i<0)return;var T=UT[i],want=ST.c.v[T.k];if(j===want){ST.ok[T.k]=ST.ok[T.k]||1;if(ST.ok[T.k]===1)msg('<b>✓ Richtig:</b> '+T.n+' ist '+T.L[want]+'.')}else{ST.wr++;ST.ok[T.k]=2;msg('<b>✗ Nicht ganz:</b> Das Feld zeigt '+T.n+' '+T.L[want]+'. Schau genau auf die Farbe neben der Skala.')}
+  ST.sel=-1;ST.hl=-1;chart();if(Object.keys(ST.ok).length>=10)finish();else readUI()}
+ return {
+  tryEnter:function(){K.view=k3cam(S,.1,.85,K.NA?11.4:10.2,1.0,-1.0,-.2);newCase();stage(1)},
+  tryLeave:function(){ST.q=[];ST.run=false;ST.dipped=false;ST.time=0;ST.pose={p:REST.slice(),rz:0,rx:0};ST.hl=-1;ST.c=ST.c||UC[0];setPose();pads.forEach(function(p){p.col=[.9,.9,.8]});chart()},
+  onPick:function(id){},
+  tryBtn:function(bn){var t=bn.dataset.t;if(!t)return;
+   if(t==='new'){newCase();K.view=k3cam(S,.1,.85,K.NA?11.4:10.2,1.0,-1.0,-.2);stage(1);return}
+   if(ST.q.length){msg('<b>Einen Moment,</b> der Streifen bewegt sich noch.');return}
+   if(t==='dip'){go([lift([CUP[0],4.7,CUP[2]],-1.5,0,1.0),lift([CUP[0],3.7,CUP[2]],-1.5,0,.8,function(){ST.dipped=true;ST.time=0;ST.run=true}),lift([CUP[0],3.7,CUP[2]],-1.5,0,.5),lift([CUP[0],4.7,CUP[2]],-1.5,0,.8)],function(){stage(2)});msg('<b>Eintauchen …</b> Die Stoppuhr läuft ab jetzt.');return}
+   if(t==='blot'){ST.blot=true;go([lift([-.4,.9,1.1],0,0,.9),lift([-.4,.17,1.1],0,PI,.7),lift([-.4,.17,1.1],0,PI,.5),lift([REST[0],.9,REST[2]],0,0,.9),lift(REST.slice(),0,0,.6)],function(){K.view=k3cam(S,.0,.8,K.NA?6.8:6.2,.7,-.3,-1.2);stage(3);msg('<b>Der Streifen liegt waagerecht neben der Farbskala.</b> Die Uhr läuft. Tippe auf ein Testfeld, wenn seine Zeit um ist, und wähle die passende Farbe der Skala.')});return}
+   if(t.indexOf('pad:')===0){pickPad(+t.slice(4));return}
+   if(t.indexOf('sw:')===0){pickSw(+t.slice(3));return}}
+  ,
+  frame:function(dt,t){var q=ST.q;
+   if(q.length){var s=q[0];if(!ST.seg)ST.seg={a:ST.pose.p.slice(),rz:ST.pose.rz,rx:ST.pose.rx,u:0};var g=ST.seg;g.u+=dt/s.t;var u=Math.min(1,g.u),k=u*u*(3-2*u);ST.pose={p:[g.a[0]+(s.to[0]-g.a[0])*k,g.a[1]+(s.to[1]-g.a[1])*k,g.a[2]+(s.to[2]-g.a[2])*k],rz:g.rz+(s.rz-g.rz)*k,rx:g.rx+(s.rx-g.rx)*k};
+    if(u>=1){ST.seg=null;q.shift();if(s.fn)s.fn();if(!q.length&&ST.cb){var c=ST.cb;ST.cb=null;c()}}setPose()}
+   if(ST.run&&ST.time<135){var was=Math.floor(ST.time);ST.time+=dt*10;if(Math.floor(ST.time)!==was){wdraw()}}
+   if(ST.c&&ST.dipped)setPads();
+   pSt.a[0]=ST.pose.p[0]+1.3;pSt.a[1]=ST.pose.p[1]+.15;pSt.a[2]=ST.pose.p[2]}
+ }}
+(function(){var st=document.createElement('style');st.textContent='.ustw{display:flex;flex-wrap:wrap;gap:6px;width:100%}.ustb{min-width:52px;min-height:40px;border-radius:10px;border:2px solid rgba(0,0,0,.25);font-weight:700;font-size:.78rem;cursor:pointer;padding:0 6px}';document.head.appendChild(st)})();
+
+/* ===== a91: KC-3D-Labor: Zugänge in Lernen und Nachschlagen ===== */
+(function(){
+var L3=[['zen','🌀','Zentrifuge','Röhrchen auswuchten, Drehzahl und Zeit wählen und sehen, wie Serum und Blutkuchen sich trennen.','qzen'],
+ ['pip','💧','Pipettieren','Spitze aufstecken, Anschläge, Eintauchtiefe und Loslassen: Schritt für Schritt, mit Auswertung der Genauigkeit.','qpip'],
+ ['ust','🧪','Urinstatus mit Teststreifen','Streifen eintauchen, abtupfen, nach Zeit ablesen und die Farbe mit der Skala vergleichen.','qust']];
+var _l=kcLearn;kcLearn=function(){var h=_l.apply(this,arguments);if(KZ.lf==='tech'||KZ.lf==='ref')return h;
+ var S=kcS(),c='<div class="card kzth kz3d kz3l"><div class="kzthh"><span class="kzthi" aria-hidden="true">🧫</span><div><h3>3D-Labor</h3><div class="kzmeta">Neu: Geräte und Abläufe zum Ausprobieren</div></div></div>';
+ L3.forEach(function(r){var n=S[r[4]]|0;c+='<div class="kz3r"><b>'+r[1]+' '+r[2]+'</b>'+(n?' <small>(Quiz geschafft: '+n+'×)</small>':'')+'<p class="kzmk">'+r[3]+'</p><div class="kzbt kz2"><button class="go2" data-kcx="k3:'+r[0]+'">🔭 Erkunden und ausprobieren</button><button class="go2" data-kcx="k3:'+r[0]+'q">🎯 Quiz</button></div></div>'});
+ c+='</div>';var k=h.indexOf('<div class="card kzth kz3d">');if(k<0)k=h.indexOf('<div class="card kzth">');return k<0?h+c:h.slice(0,k)+c+h.slice(k)};
+var _a=kcAct;kcAct=function(a,b){if(typeof a==='string'&&a.indexOf('k3:')===0){var k=a.slice(3);if(T3[k]){open3(k,null,false);return}}return _a.apply(this,arguments)};
+function addBtn(id,kind,label){var r=KRL.filter(function(x){return x.id===id})[0];if(!r)return;var _h=r.h;r.h=function(){return _h.apply(this,arguments)+'<div class="kzbt kz2" style="margin-top:8px"><button class="go2 kzfull" data-v3="'+kind+'">'+label+'</button></div>'}}
+addBtn('hil','zen','🌀 Zentrifuge in 3D ansehen und ausprobieren');addBtn('sed','ust','🧪 Urinstatus in 3D ausprobieren');
+var st=document.createElement('style');st.textContent='.kz3l .kz3r{border-top:1px solid var(--bd,#d8dee6);padding-top:8px;margin-top:8px}.kz3l .kz3r:first-of-type{border-top:0;margin-top:2px}.kz3l small{color:var(--mu,#667)}';document.head.appendChild(st);
+NEWS.push([49,'Neu: 3D-Labor in der Klinischen Chemie mit Zentrifuge, Pipettieren und Urinstatus. Du kannst die Geräte erklären lassen, selbst bedienen und im Quiz die Bauteile antippen (Lernen, 3D-Labor).']);
+})();
+
 learn();pick();
 </script>
 <script>
