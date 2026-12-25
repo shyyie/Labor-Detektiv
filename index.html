@@ -1918,7 +1918,7 @@ function k3btn(list){return list.map(function(t){return '<button class="go2" dat
 function k3label(list){K3.lab=list;var w=$('#v3c');if(!K3.labEl){K3.labEl=document.createElement('div');K3.labEl.className='v3l';w.appendChild(K3.labEl)}K3.labEl.innerHTML=list.map(function(l,i){return '<span data-i="'+i+'">'+l.t+'</span>'}).join('')}
 function k3labels(){if(!K3.labEl||!K3.S)return;var S=K3.S,els=K3.labEl.children,i,l,p,x,y;for(i=0;i<els.length;i++){l=K3.lab[i];if(!l||l.hide){els[i].style.display='none';continue}p=KD3.m4.pt(S.vp,l.p[0],l.p[1],l.p[2]);x=(p[0]*.5+.5)*K3.cw;y=(1-(p[1]*.5+.5))*K3.ch;els[i].style.display='block';els[i].style.left=(K3.cv.offsetLeft+Math.max(2,Math.min(K3.cw-60,x+(l.dx||0))))+'px';els[i].style.top=(K3.cv.offsetTop+Math.max(2,Math.min(K3.ch-16,y+(l.dy||0))))+'px'}}
 function open3(kind,b,sp,pk){close3();if(!b)b=(typeof st!=='undefined'&&st.cur)||B[0];var o=$('#v3');o.hidden=false;K3.kind=kind;K3.b=b;K3.asp=(kind==='tubeK'||kind==='tubeS'||kind==='ure'||kind==='cit')?1.1:1;
-o.innerHTML='<div class="ovc"><h3>'+T3[kind]+(sp&&b&&kind!=='streak'&&kind!=='micro'?' <span class="hint"><i>'+b.n+'</i></span>':'')+'</h3><div id="v3c" class="v3c"></div><div id="v3u" class="v3u"></div><div id="v3s" class="v3s" hidden></div><div id="v3t" class="hint">Lade 3D …</div><div class="v3u"><button class="go2" data-q="1">⚙ Qualität: '+qName(qGet())+'</button></div><button class="go" data-x3="1">Schließen</button></div>';
+o.innerHTML='<div class="ovc"><h3>'+T3[kind]+(sp&&b&&kind!=='streak'&&kind!=='micro'&&kind!=='cellx'?' <span class="hint"><i>'+b.n+'</i></span>':'')+'</h3><div id="v3c" class="v3c"></div><div id="v3u" class="v3u"></div><div id="v3s" class="v3s" hidden></div><div id="v3t" class="hint">Lade 3D …</div><div class="v3u"><button class="go2" data-q="1">⚙ Qualität: '+qName(qGet())+'</button></div><button class="go" data-x3="1">Schließen</button></div>';
 var cv=document.createElement('canvas'),S=null,q0=qStart();cv.setAttribute('role','img');cv.setAttribute('aria-label',T3[kind]);K3.cv=cv;$('#v3c').appendChild(cv);if(pk)k3pick(kind,b);k3hint(kind);
 if(kind==='micro'){K3.S=null;cv.style.touchAction='auto';try{SC3.micro(b,sp,cv)}catch(err){console.error(err);$('#v3t').textContent='Die Mikroskop-Fahrt konnte nicht aufgebaut werden.'}return}
 try{S=KD3.Scene(cv,{q:q0})}catch(e){S=null}
@@ -9678,7 +9678,7 @@ function nbbCards(){var h='',L=function(t,e){return E(t,e)};
    ['Gram-Färbung','blauviolett (hält den Kristallviolett-Komplex)','rot (verliert ihn beim Entfärben)'],
    ['Penicillin','kommt leicht ans Murein','muss erst durch die Porine'],
    ['Lysozym','wirkt gut auf das Murein','wirkt kaum, die Außenmembran schützt']])
-  +'<p class="hint"><b>Sonderfälle:</b> Mykobakterien haben viele wachsartige Mykolsäuren und sind <b>säurefest</b>, die Gram-Färbung klappt schlecht. Mykoplasmen haben <b>keine Zellwand</b> und sind darum gegen β-Laktame unempfindlich. L-Formen sind Bakterien, die ihre Zellwand verloren haben.</p>'+nbbLink('zwa'));
+  +'<p class="hint"><b>Sonderfälle:</b> Mykobakterien haben viele wachsartige Mykolsäuren und sind <b>säurefest</b>, die Gram-Färbung klappt schlecht. Mykoplasmen haben <b>keine Zellwand</b> und sind darum gegen β-Laktame unempfindlich. L-Formen sind Bakterien, die ihre Zellwand verloren haben.</p>'+'<p><button class="go2" data-v3="cellx">🧬 Zelle in 3D, aufgeschnitten und beschriftet</button></p>'+nbbLink('zwa'));
  h+=nbC('Antibiotika: Angriffspunkte','Antibiotics: targets','Nach dem Ort der Wirkung geordnet. Die Wirkstoffe sind Beispiele, die genaue Einteilung steht in deinem Skript.',
   nbbTab(['Angriffspunkt','Beispiele','Wirkung'],[
    ['Zellwandsynthese','Penicilline, Cephalosporine, Carbapeneme, Vancomycin','bakterizid, nur auf wachsende Bakterien'],
@@ -9795,10 +9795,11 @@ function gtAct(a){var p=a.split(':'),k=p[0],v=p[1];
   gtClose();try{pick()}catch(e){}try{tab('tg')}catch(e){}window.scrollTo(0,0);return}}
 function gtKeep(){var d=document.getElementById('gtbd'),y=d?d.parentNode.scrollTop:0;gtRender();if(d)d.parentNode.scrollTop=y}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gt="open"]');if(!b)return;e.stopPropagation();gtOpen()},true);
-/* Einstieg im Spiel (Karte "Mögliche Keime") */
-(function(){var _pv=pvCard;pvCard=function(){var h=_pv();if(PLO.open)return h;return h.replace(/<\/div>$/,'<div class="stbt gtrow"><button class="go2" data-gt="open">🔬 Gram-Präparat trainieren</button></div></div>')}})();
+/* Einstieg unter Lernen: Kachel in "Übungen mit Bildern" */
+(function(){var _h=lpHome;lpHome=function(){var h=_h(),k='<h3>🧩 Übungen mit Bildern</h3><div class="lpx">',i=h.indexOf(k);if(i<0)return h;i+=k.length;
+ return h.slice(0,i)+'<button class="lpxb" data-gt="open"><span>🔬</span><b>Gram-Präparat trainieren</b><i>Mikroskopbild ansehen, Färbung und Form bestimmen</i></button>'+h.slice(i)}})();
 (function(){var s=document.createElement('style');s.textContent='.gtbox h3{margin:0 40px 6px 0}.gtc{margin:8px auto}.gtq{font-weight:700;margin:14px 0 4px;font-size:.92rem}.gto{display:block;width:100%;text-align:left;padding:11px 12px;margin:6px 0;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-size:.95rem;min-height:44px;cursor:pointer}.gto.on{border-color:var(--ac);background:rgba(13,148,136,.12)}.gto.ok{border-color:#2e9e5b;background:rgba(46,158,91,.14)}.gto.no{border-color:#c9503f;background:rgba(201,80,63,.14)}.gto:disabled{cursor:default}.gtgo{margin-top:12px}.gtrow{margin:8px 0 0}';document.head.appendChild(s)})();
-NEWS.push([39,'Neu: Gram-Präparat-Trainer (Karte „Mögliche Keime“ im Spiel). Du siehst ein Mikroskopbild, bestimmst Färbung und Form und übernimmst die passenden Keime als Vorauswahl.']);
+NEWS.push([39,'Neu: Gram-Präparat-Trainer (unter Lernen, Übungen mit Bildern). Du siehst ein Mikroskopbild, bestimmst Färbung und Form und übernimmst die passenden Keime als Vorauswahl.']);
 
 /* Wiederholungsliste: Merken im Fall, in Nachschlagekarten, Steckbriefen und Quizfragen; Üben aus der Merkliste */
 var RPG={p:'egp',n:'egn',s:'egs'};
@@ -9858,6 +9859,407 @@ st.textContent=
 '.gear{min-width:34px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 3px;box-sizing:border-box;vertical-align:middle}';
 document.head.appendChild(st);
 })();
+
+/* ---- Aufgeschnittene Bakterienzelle mit Beschriftungen (kd-v28) ---- */
+var CXQ=null;
+T3.cellx='Bakterienzelle aufgeschnitten';
+HT3.cellx='👆 Ziehe zum Drehen. Tippe auf eine Beschriftung oder einen Button, dann zoomt die Kamera hin.';
+(function(){var st=document.createElement('style');st.textContent='.cxo{position:absolute;pointer-events:none}.cxsv{position:absolute;left:0;top:0;pointer-events:none}.cxt{position:absolute;pointer-events:auto;cursor:pointer;font-size:.72rem;background:rgba(0,0,0,.72);color:#fff;padding:4px 8px;border-radius:8px;white-space:nowrap}.cxq{position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid #fff;pointer-events:auto;cursor:pointer;padding:0}.cxq.ok{background:#22c55e}.cxq.bad{background:#ef4444}.cxq.want{background:#f59e0b}.cxt.on{background:#f59e0b;color:#111;font-weight:700}.v3u .cxb{font-size:.78rem;padding:7px 10px}.v3u .cxb[aria-pressed=true]{box-shadow:0 0 0 3px #f59e0b}.cxs{width:100%;font-size:.78rem;color:var(--mut,#667);margin:2px 0}';document.head.appendChild(st)})();
+SC3.cellx=function(b,sp){
+var QZ=CXQ;CXQ=null;var NA=innerWidth<400,HM=NA?(QZ?[.5,.22,6.3,0,.6]:[.5,.22,7.6,0,.75]):(QZ?[.5,.22,4.9,0,.6]:[.5,.22,5.7,0,.75]),LB=[],OV=null,S=K3.S,ui=$('#v3u'),tx=$('#v3t'),gpos=false,G=null,parts=[],cur=null,view=null,rib=null,pls=[],fla=null,capN=[],t=0,L=1.5,r=.8,clip=[0,0,-1,0],i;
+try{if(!QZ&&sp&&b&&typeof gp==='function')gpos=!!gp(b)&&b.a!=='y'&&b.a!=='m'}catch(e){}
+S.cam.dmin=1.4;S.cam.dmax=11;S.cam.min=-1.5;S.cam.max=1.5;
+function ol(rad){return KD3.outline(L,rad,18)}
+function part(id,name,col,txt,anchor,cam,lab){var p={id:id,name:name,col:col,txt:txt,a:anchor,cam:cam,nodes:[],lab:lab!==false};parts.push(p);return p}
+function add(p,g,o,noclip,par){if(!noclip)o.clip=clip;var n=S.add(g,o,par||G);n.em0=(o.em||[0,0,0]).slice();if(p)p.nodes.push(n);return n}
+function build(gp2){
+ if(G){S.remove(G)}G=S.group({});parts=[];pls=[];capN=[];cur=null;
+ var rn=R(11),lay=gp2?[['pg','Peptidoglycan (Murein), dick',.2,[.55,.36,.82]],['im','Zellmembran',.05,[.85,.7,.3]]]:[['om','Äußere Membran mit LPS',.05,[.88,.33,.55]],['pp','Periplasma',.11,[.98,.82,.88]],['pg','Peptidoglycan (Murein), dünn',.045,[.55,.36,.82]],['im','Zellmembran',.05,[.85,.7,.3]]],
+ rl=[r],acc=0,k;lay.forEach(function(l){acc+=l[2];rl.push(r-acc)});var rc=rl[rl.length-1];
+ var home=HM;
+ var pEnv=part('env','Zellhülle',[.9,.9,.9],gp2?'Gram-positive Hülle: eine dicke Peptidoglycanschicht (Murein) mit eingelagerten Teichonsäuren, darunter die Zellmembran. Die dicke Schicht hält im Gram-Präparat den Farbstoff fest, die Zelle bleibt violett.':'Gram-negative Hülle: äußere Membran, Periplasma, eine dünne Peptidoglycanschicht und innen die Zellmembran. Alkohol löst die äußere Membran, der Farbstoff wird ausgewaschen, die Zelle färbt sich mit Fuchsin rosa.',[-.25,-.78,0],[.0,.0,2.6,-.5,0]);
+ var layP=lay.map(function(l){return part(l[0],l[1],l[3],{om:'Doppelschicht, außen mit Lipopolysacchariden (LPS). Das Lipid A ist das Endotoxin. Porine lassen kleine Moleküle durch, die Schicht schützt vor Gallensalzen und manchen Antibiotika.',pp:'Raum zwischen den beiden Membranen. Er enthält Transportproteine und Enzyme, zum Beispiel β-Laktamasen, die β-Laktam-Antibiotika abbauen.',pg:gp2?'Dicke Schicht aus quervernetzten Zuckerketten und Peptiden. Teichonsäuren sind darin verankert. β-Laktam-Antibiotika hemmen die Quervernetzung, die Zelle platzt.':'Dünne Netzschicht aus Zuckerketten und Peptiden, die der Zelle die Form gibt. β-Laktam-Antibiotika hemmen die Quervernetzung.',im:'Phospholipid-Doppelschicht mit Transportproteinen. Bakterien haben keine Mitochondrien, deshalb läuft die Atmungskette hier an der Membran.'}[l[0]],[0,rl[lay.indexOf(l)]*.8,0],[.0,.0,2.2,rl[lay.indexOf(l)]-.05,0],false)});
+ /* Schnittflächen der Hülle */
+ for(k=0;k<lay.length;k++){var o1=ol(rl[k]),o2=ol(rl[k+1]),c=lay[k][3],pp=layP[k];
+  var rim=add(pp,KD3.ring(o1,o2,.002),{col:c,rough:.55,em:cm3([0,0,0],c,.14),cast:0,two:1},true);pEnv.nodes.push(rim)}
+ /* Innenwand und Außenhülle */
+ add(null,KD3.capsule(rc,L,40,14),{col:[.96,.9,.74],rough:.55,two:1,cast:0,sss:.5,r:[0,0,Math.PI/2]});
+ add(pEnv,KD3.capsule(r,L,44,14),{col:gp2?[.8,.72,.95]:[.95,.78,.88],alpha:.2,rough:.12,two:1,cast:0,order:4,wet:1,spec:1.3,r:[0,0,Math.PI/2]});
+ /* Nukleoid */
+ var pts=[],a2,ph=rn()*6,tt;for(tt=0;tt<=1.0005;tt+=.004){a2=tt*Math.PI*2*6+ph;pts.push([(tt-.5)*L*1.25+.1*Math.sin(a2*2.1),Math.sin(a2)*rc*.52+.08*Math.sin(a2*3.3),Math.cos(a2*1.3)*rc*.52])}
+ var pN=part('nuc','Nukleoid (Bakterien-DNA)',[.5,.68,1],'Das ringförmige Chromosom liegt frei im Zytoplasma. Bakterien sind Prokaryoten: Es gibt keinen Zellkern und keine Kernmembran.',[-.45,.1,-.3],[.35,.15,3.6,0,-.1]);
+ add(pN,KD3.tube(pts,.03,6,true),{col:[.5,.68,1],rough:.4,cast:0,sss:.3,em:[.03,.07,.16]});
+ /* Ribosomen */
+ var rb=[],q,pR=part('rib','Ribosomen (70S)',[.95,.55,.65],'Hier werden Proteine hergestellt. Bakterielle Ribosomen sind 70S (30S + 50S) und unterscheiden sich von denen der Menschen (80S). Deshalb können viele Antibiotika sie hemmen, zum Beispiel Aminoglykoside, Tetrazykline und Makrolide.',[.95,.15,-.1],[.3,.15,3.4,-.1,.4]);
+ for(q=0;q<110;q++){var th=rn()*6.28,rd=Math.sqrt(rn())*rc*.85,xx=(rn()-.5)*(L+rc*1.5);rb.push({g:KD3.sphere(.04,8,6),m:KD3.m4.trs(xx,Math.cos(th)*rd,Math.sin(th)*rd,0,0,0,1,1,1)})}
+ rib=S.group({},G);add(pR,KD3.merge(rb),{col:[.95,.55,.65],rough:.5,cast:0,em:[.04,.015,.02]},false,rib);
+ /* Plasmide */
+ var pP=part('pla','Plasmide',[.4,.85,.5],'Kleine ringförmige DNA-Stücke zusätzlich zum Chromosom. Oft tragen sie Resistenzgene und lassen sich durch Konjugation auf andere Bakterien übertragen.',[.5,-.3,-.15],[.3,.1,3.0,-.2,.5]);
+ [[.55,-.22,-.15],[-.62,.28,-.28],[.12,.34,-.3]].forEach(function(pp2,ix){pls.push(add(pP,KD3.torus(.13,.024,24,10),{col:[.4,.85,.5],rough:.35,cast:0,em:[.02,.08,.03],p:pp2,r:[rn()*3,rn()*3,rn()*3]}))});
+ /* Geißel */
+ var pF=part('fla','Geißel',[.75,.7,.65],'Der Propeller der Zelle. Die Spirale besteht aus Flagellin und wird von einem Motor in der Zellhülle gedreht. Die Geißel ist das H-Antigen. Gezeigt ist eine polare Geißel.',[2.35,.08,0],[.5,.2,4.6,0,2.0]);
+ var hp=[],t2,A;for(t2=0;t2<=1.001;t2+=.01){A=.09*Math.min(1,t2*4);hp.push([A*Math.cos(t2*1.7/.5*6.283),t2*1.7,A*Math.sin(t2*1.7/.5*6.283)])}
+ var fo=S.group({p:[L/2+r-.02,0,0],r:orient3([1,0,0])},G);fla=add(pF,KD3.tube(hp,.024,6,true),{col:[.55,.5,.47],rough:.35,cast:0},true,fo);
+ add(pF,KD3.sphere(.07,12,8),{col:[.55,.5,.47],rough:.35,cast:0,p:[L/2+r-.02,0,0]},true);
+ /* Pili (nur Gram-negativ) */
+ if(!gp2){var pl=[],xs=[-1.0,-.55,-.1,.4,.85,-.8,-.3,.2,.7],tips;
+  var pPi=part('pil','Pili (Fimbrien)',[.7,.72,.75],'Kurze Haftfäden. Damit heften sich Bakterien an Schleimhäute an. Ein besonderer Sexpilus verbindet die Zelle bei der Konjugation mit einem anderen Bakterium.',[-.55,1.05,-.3],[.2,.1,3.2,.8,-.6]);
+  xs.forEach(function(x,ix){var up=ix<5?1:-1,th2=.3+rn()*.25,dy=up*Math.cos(th2),dz=-Math.sin(th2),o3=orient3([0,dy,dz]),bx=Math.max(-L/2,Math.min(L/2,x)),px=bx+(x-bx),cx0=px+0,cy0=dy*r,cz0=dz*r;if(ix===1)pPi.a=[cx0+0,cy0+dy*.4,cz0+dz*.4];pl.push({g:KD3.cyl(1,1,6,false),m:KD3.m4.trs(cx0,cy0+dy*.2,cz0+dz*.2,o3[0],o3[1],o3[2],.012,.4,.012)})});
+  add(pPi,KD3.merge(pl),{col:[.7,.72,.75],rough:.4,cast:0})}
+ /* Kapsel */
+ var pC=part('cap','Kapsel (nicht bei allen)',[.7,.85,1],'Schleimhülle aus Polysacchariden. Sie schützt vor Phagozytose und ist ein Virulenzfaktor, zum Beispiel bei Pneumokokken und Klebsiellen. Im Tuschepräparat erscheint sie als heller Hof.',[-1.62,.2,-.2],[.5,.22,5.8,0,.5]);
+ capN.push(add(pC,KD3.capsule(r+.16,L,40,14),{col:[.7,.85,1],alpha:.16,rough:.05,two:1,cast:0,order:5,wet:1,r:[0,0,Math.PI/2],visible:false}));
+ /* Beschriftungen und Buttons */
+ LB=[];var SL=NA?{pil:['l',.05],nuc:['l',.13],cap:['l',.87],env:['l',.95],rib:['r',.05],fla:['r',.13],pla:['r',.87]}:{nuc:['l',.27],cap:['l',.47],env:['l',.7],pil:['l',.08],rib:['r',.15],fla:['r',.45],pla:['r',.72]};
+ parts.forEach(function(p){if(p.lab&&SL[p.id])LB.push({p:p,id:p.id,side:SL[p.id][0],fy:SL[p.id][1],t:p.name.replace(' (Bakterien-DNA)','').replace(' (70S)','').replace(' (nicht bei allen)','').replace(' (Fimbrien)','')})});
+ cxOv();
+ ui.innerHTML='<div class="cxs">Zelltyp</div><button class="go2 cxb" data-g="n" aria-pressed="'+!gp2+'">Gram-negativ</button><button class="go2 cxb" data-g="p" aria-pressed="'+gp2+'">Gram-positiv</button><div class="cxs">Bauteile</div>'+parts.filter(function(p){return p.id!=='env'}).map(function(p){return '<button class="go2 cxb" data-m="'+p.id+'" aria-pressed="false">'+p.name.replace(/ \(.*\)/,'')+'</button>'}).join('')+'<button class="go2 cxb" data-m="all">Alles</button>';
+ view=k3cam(S,home[0],home[1],home[2],home[3],home[4]);
+ home_();
+}
+
+function cxOv(){var w=$('#v3c');if(OV&&OV.parentNode)OV.parentNode.removeChild(OV);OV=document.createElement('div');OV.className='cxo';OV.innerHTML='<svg class="cxsv"></svg>'+LB.map(function(l,i){return QZ?'<button class="cxq" data-i="'+i+'" aria-label="Bauteil '+(i+1)+'"></button>':'<span class="cxt '+l.side+'" data-i="'+i+'" role="button" tabindex="0">'+l.t+'</span>'}).join('');w.appendChild(OV);K3.clean.push(function(){OV=null});
+ OV.onclick=function(e){var s=e.target.closest('.cxt,.cxq');if(s)(QZ?qAns:pick)(LB[+s.dataset.i].id)};OV.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){var s=e.target.closest('.cxt,.cxq');if(s){e.preventDefault();(QZ?qAns:pick)(LB[+s.dataset.i].id)}}}}
+function cxPlace(){if(!OV||!K3.S||!S.vp)return;var W=K3.cw,H=K3.ch,sv=OV.firstChild,sp2=OV.children,i,l,e,p,x,y,lx,ly,h='',show=QZ||S.cam.dist>4.6;OV.style.display=show?'block':'none';if(!show)return;
+ OV.style.left=K3.cv.offsetLeft+'px';OV.style.top=K3.cv.offsetTop+'px';OV.style.width=W+'px';OV.style.height=H+'px';sv.setAttribute('width',W);sv.setAttribute('height',H);
+ for(i=0;i<LB.length;i++){l=LB[i];e=sp2[i+1];p=KD3.m4.pt(S.vp,l.p.a[0],l.p.a[1],l.p.a[2]);x=(p[0]*.5+.5)*W;y=(1-(p[1]*.5+.5))*H;ly=l.fy*H;
+  if(QZ){e.style.left=(x-13)+'px';e.style.top=(y-13)+'px';e.className='cxq'+(QZ.mark[l.id]?' '+QZ.mark[l.id]:'');continue}
+  if(l.side==='l'){e.style.left='6px';e.style.right='auto';lx=6+e.offsetWidth}else{e.style.right='6px';e.style.left='auto';lx=W-6-e.offsetWidth}e.style.top=(ly-e.offsetHeight/2)+'px';
+  e.classList.toggle('on',!!(cur&&cur.id===l.id));
+  h+='<line x1="'+lx+'" y1="'+ly+'" x2="'+x+'" y2="'+y+'" stroke="'+(cur&&cur.id===l.id?'#f59e0b':'rgba(255,255,255,.55)')+'" stroke-width="1.2"/><circle cx="'+x+'" cy="'+y+'" r="3.2" fill="'+(cur&&cur.id===l.id?'#f59e0b':'#fff')+'"/>'}
+ sv.innerHTML=h}
+var QCL={nuc:'Wo liegt die ringförmige Bakterien-DNA, das Chromosom?',rib:'Wo werden die Proteine hergestellt (70S)?',pla:'Welche kleinen DNA-Ringe tragen oft Resistenzgene und werden per Konjugation weitergegeben?',fla:'Welches Bauteil sorgt für die Fortbewegung?',pil:'Welche kurzen Haftfäden dienen der Anheftung an Zellen?',cap:'Welche Schleimhülle schützt vor Phagozytose?',env:'Welches Bauteil bestimmt, ob die Zelle im Gram-Präparat violett oder rosa wird?'};
+function partBy(id){return parts.filter(function(x){return x.id===id})[0]}
+function qStart(){var ids=LB.map(function(l){return l.id}),j,a,b;for(j=ids.length-1;j>0;j--){a=Math.floor(Math.random()*(j+1));b=ids[j];ids[j]=ids[a];ids[a]=b}QZ.qs=ids;QZ.i=0;QZ.ok=0;QZ.ans=null;QZ.mark={};qRender()}
+function qFirst(t){return t.split('. ')[0].replace(/\.$/,'')+'.'}
+function qRender(){var q=QZ,id,p;if(q.i>=q.qs.length){var good=q.ok>=5;tx.innerHTML='<b>'+q.ok+' von '+q.qs.length+' richtig.</b> '+(good?'Geschafft! Die Übung ist im Lernpaket abgehakt.':'Ab 5 richtigen Antworten ist die Übung geschafft. Versuch es gern noch einmal.');ui.innerHTML='<button class="go2 cxb" data-qz="again">Nochmal</button>';return}
+ id=q.qs[q.i];p=partBy(id);
+ if(q.ans===null){tx.innerHTML='<b>Frage '+(q.i+1)+' von '+q.qs.length+':</b> '+QCL[id]+' '+k3s('Tippe auf den passenden Punkt in der Zelle.');ui.innerHTML=''}
+ else{var ok=q.ans===id;tx.innerHTML='<b>'+(ok?'✓ Richtig: ':'✗ Nicht ganz. Gesucht war: ')+p.name+'.</b> '+qFirst(p.txt);ui.innerHTML='<button class="go2 cxb" data-qz="next">'+(q.i+1>=q.qs.length?'Ergebnis':'Weiter ▶')+'</button>'}}
+function qAns(id){var q=QZ;if(!q||q.ans!==null||q.i>=q.qs.length)return;var want=q.qs[q.i];q.ans=id;if(id===want){q.ok++;q.mark[id]='ok'}else{q.mark[id]='bad';q.mark[want]='want'}qRender()}
+function legend(){var lay=parts.filter(function(p){return ['om','pp','pg','im'].indexOf(p.id)>-1});return '<div class="v3lg">'+lay.map(function(p){return '<span><i style="background:'+css3(p.col)+'"></i>'+p.name+'</span>'}).join('')+'</div>'}
+function home_(){cur=null;capN.forEach(function(n){n.visible=false});tx.innerHTML='<b>'+(gpos?'Gram-positive':'Gram-negative')+' Stäbchenzelle, aufgeschnitten.</b> '+k3s('Tippe auf eine Beschriftung.')+' '+k3s('Schematisch, nicht maßstabsgetreu.');mark()}
+function mark(){[].forEach.call(ui.querySelectorAll('[data-m]'),function(bn){bn.setAttribute('aria-pressed',String(!!(cur&&bn.dataset.m===cur.id)))})}
+function pick(id){var p=parts.filter(function(x){return x.id===id})[0];if(!p)return;cur=p;capN.forEach(function(n){n.visible=(id==='cap')});view=k3cam(S,p.cam[0],p.cam[1],p.cam[2],p.cam[3],p.cam[4]);S.cam.auto=0;tx.innerHTML='<b>'+p.name+':</b> '+p.txt+(['env','om','pp','pg','im'].indexOf(id)>-1?legend():'');mark()}
+ui.onclick=function(e){var bn=e.target.closest('button');if(!bn)return;
+ if(bn.dataset.qz){if(bn.dataset.qz==='again'){qStart()}else{QZ.i++;QZ.ans=null;QZ.mark={};qRender();if(QZ.i>=QZ.qs.length&&QZ.ok>=5&&typeof lpXDone==='function'){try{lpXDone();lpRender()}catch(er){}}}return}if(bn.dataset.g){var g2=bn.dataset.g==='p';if(g2!==gpos){gpos=g2;build(gpos)}return}
+ if(bn.dataset.m==='all'){view=k3cam(S,HM[0],HM[1],HM[2],HM[3],HM[4]);home_();return}if(bn.dataset.m)pick(bn.dataset.m)};
+K3.asp=NA?1.05:.78;k3fit();S.cam.yaw=.5;S.cam.pitch=.22;S.cam.dist=HM[2];S.cam.tx=HM[4];S.cam.ty=0;S.cam.auto=0;S.cam.dmax=11;
+build(gpos);
+if(QZ){document.querySelector('#v3 h3').textContent='3D-Quiz: Bauteile der Zelle';S.cam.auto=0;qStart()}
+K3.tick=function(dt){t+=dt;cxPlace();if(view&&view(dt))view=null;if(rib)rib.r[0]+=dt*.12;pls.forEach(function(n,i){n.r[1]+=dt*(.7+i*.2)});if(fla)fla.r[1]+=dt*9;
+ var pu=.5+.5*Math.sin(t*4);parts.forEach(function(p){var on=cur&&p===cur;p.nodes.forEach(function(n){if(!n.em0)return;n.em=on?[n.em0[0]+p.col[0]*.3*pu,n.em0[1]+p.col[1]*.3*pu,n.em0[2]+p.col[2]*.3*pu]:n.em0})})}
+};
+/* ---- Lernpaket: 3D-Quiz zur aufgeschnittenen Zelle ---- */
+LPX.push(['ia11','ia','bak','🧬','3D-Zelle: Bauteile antippen','Aufgeschnittene Zelle in 3D, Bauteile per Fingertipp finden']);
+LPXD.ia11={init:function(){},
+html:function(){var done=lpS().x.ia11;return '<p class="hint">Du siehst eine aufgeschnittene Bakterienzelle in 3D. Zu jeder Frage tippst du auf den passenden Punkt in der Zelle, zum Beispiel auf die Ribosomen oder die Geißel. Du kannst die Zelle vorher mit dem Finger drehen. Ab 5 von 7 richtigen Antworten ist die Übung geschafft.</p><button class="go" data-lp="c11s">▶ 3D-Quiz starten</button>'+(done?'<p class="hint">✓ Schon geschafft. Du kannst trotzdem nochmal üben.</p>':'')+'<p class="hint">Zum Nachlesen: Nachschlagen, Karte „Zellwand“, dort ist die Zelle mit Beschriftungen.</p>'},
+act:function(p){if(p[0]==='c11s'){var h0=HT3.cellx;HT3.cellx='👆 Tippe auf den Punkt, der zur Frage passt. Mit dem Finger kannst du die Zelle drehen.';CXQ={mark:{}};try{open3('cellx',null,false)}finally{HT3.cellx=h0}}}};
+
+/* ===== Laborbank-Look (kd-v30): Tischplatte mit Laborgeräten rund um die 3D-Szenen ===== */
+var LB3=(function(){
+var G=KD3,PI=Math.PI;
+function box(w,h,d){var g=G.geo(),hx=w/2,hy=h/2,hz=d/2,F=[
+ [[1,0,0],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz],[hx,-hy,hz]],
+ [[-1,0,0],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz],[-hx,-hy,-hz]],
+ [[0,1,0],[-hx,hy,-hz],[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz]],
+ [[0,-1,0],[-hx,-hy,hz],[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz]],
+ [[0,0,1],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]],
+ [[0,0,-1],[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]]];
+ F.forEach(function(f){var n=f[0],v=[],k;for(k=1;k<5;k++)v.push(G.addV(g,f[k][0],f[k][1],f[k][2],n[0],n[1],n[2],k===2||k===3?1:0,k>=3?1:0));g.i.push(v[0],v[1],v[2],v[0],v[2],v[3])});return g}
+function GL(x){return Object.assign({col:[.84,.93,.96],alpha:.2,rough:.04,wet:1,two:1,cast:0,order:6,spec:1.6},x||{})}
+function LQ(c,x){return Object.assign({col:c,alpha:.82,rough:.15,wet:.8,sss:.5,cast:0,order:4,two:1},x||{})}
+function tubeProf(r,h){var pf=[[r,h]],k,t;for(k=0;k<=8;k++){t=k/8*PI/2;pf.push([Math.cos(t)*r,r-Math.sin(t)*r])}return pf}
+function rim(S,par,r,y,c){return S.add(G.torus(r,.012,28,6),{col:c||[.9,.97,1],alpha:.5,rough:.1,wet:1,cast:0,order:7,p:[0,y,0]},par)}
+var M={
+ wood:{col:[.72,.5,.3],rough:.7,spec:.25,bump:.3,bs:30},
+ steel:{col:[.62,.64,.67],rough:.3,metal:.85,spec:1.2},
+ black:{col:[.08,.08,.09],rough:.5,spec:.5},
+ white:{col:[.93,.94,.95],rough:.6,spec:.3}};
+function mat(n,x){return Object.assign({},M[n],x||{})}
+var P={};
+P.slab=function(S,par){return S.add(box(10.6,.8,7.8),{col:[.74,.8,.87],rough:.38,spec:.7,wet:.1,bump:.25,bs:24,p:[0,-.4,0]},par)};
+P.tube=function(S,par,x,z,h,col,lvl){var g=S.group({p:[x,0,z]},par);S.add(G.lathe(tubeProf(.1,h),24,true),GL({p:[0,0,0]}),g);if(col)S.add(G.lathe(tubeProf(.088,h*lvl),24,true),LQ(col,{p:[0,0,0]}),g);rim(S,g,.1,h,[.9,.97,1]);return g};
+P.rack=function(S,par,x,z,ry,cols){var g=S.group({p:[x,0,z],r:[0,ry||0,0]},par);
+ S.add(box(1.7,.08,.56),mat('wood',{p:[0,.04,0]}),g);S.add(box(.09,.78,.56),mat('wood',{p:[-.8,.39,0]}),g);S.add(box(.09,.78,.56),mat('wood',{p:[.8,.39,0]}),g);S.add(box(1.7,.07,.56),mat('wood',{p:[0,.46,0]}),g);
+ cols.forEach(function(c,i){P.tube(S,g,-.57+i*.38,0,1.0,c,.55+((i*37)%5)*.05).p[1]=.1});return g};
+P.burner=function(S,par,x,z){var g=S.group({p:[x,0,z]},par);
+ S.add(G.lathe([[0,.07],[.2,.06],[.3,.03],[.31,0],[0,0]],36,true),mat('steel',{col:[.2,.24,.3],metal:.3,p:[0,0,0]}),g);
+ S.add(G.cyl(.05,.75,18),mat('steel',{p:[0,.42,0]}),g);S.add(G.cyl(.075,.08,18),mat('black',{p:[0,.2,0]}),g);S.add(G.cyl(.085,.1,18),{col:[.85,.7,.2],rough:.35,metal:.6,p:[0,.3,0]},g);
+ var f=S.add(G.lathe([[0,.62],[.04,.45],[.07,.22],[.06,.05],[0,0]],20,true),{col:[.35,.55,1],alpha:.55,unlit:1,add:1,cast:0,order:8,p:[0,.8,0],two:1},g);
+ var f2=S.add(G.lathe([[0,.3],[.03,.2],[.04,.08],[0,0]],16,true),{col:[.9,.95,1],alpha:.8,unlit:1,add:1,cast:0,order:9,p:[0,.8,0]},g);
+ return {g:g,f:f,f2:f2}};
+P.flask=function(S,par,x,z,col){var g=S.group({p:[x,0,z]},par);
+ S.add(G.lathe([[.11,1.15],[.11,.92],[.125,.8],[.37,.16],[.39,.07],[.34,0],[0,0]],40,true),GL({p:[0,0,0]}),g);
+ S.add(G.lathe([[.27,.42],[.37,.16],[.375,.08],[.32,.02],[0,.02]],40,true),LQ(col,{p:[0,0,0]}),g);rim(S,g,.115,1.15);
+ S.add(G.lathe([[.24,.0],[0,.0]],4,true),{col:[1,1,1],alpha:0,visible:false,cast:0},g);return g};
+P.beaker=function(S,par,x,z,col,sc){var g=S.group({p:[x,0,z],s:[sc||1,sc||1,sc||1]},par);
+ S.add(G.lathe([[.32,.72],[.32,.04],[.27,0],[0,0]],40,true),GL({p:[0,0,0]}),g);S.add(G.lathe([[.3,.42],[.3,.05],[.25,.015],[0,.015]],40,true),LQ(col,{p:[0,0,0]}),g);rim(S,g,.32,.72);
+ [.2,.32,.44].forEach(function(y){S.add(G.cyl(.325,.006,40,false),{col:[.2,.2,.2],alpha:.35,cast:0,order:8,p:[0,y,0],two:1,unlit:0},g)});return g};
+P.bottle=function(S,par,x,z,col,cap,lab,h){h=h||.62;var g=S.group({p:[x,0,z]},par);
+ S.add(G.lathe([[.085,h],[.085,h*.86],[.19,h*.74],[.19,.04],[.17,0],[0,0]],36,true),{col:col,alpha:.62,rough:.1,wet:1,two:1,cast:1,order:5,sss:.4,spec:1.4,p:[0,0,0]},g);
+ S.add(G.cyl(.105,.11,24),mat('black',{col:cap,p:[0,h+.03,0]}),g);
+ S.add(G.cyl(.196,h*.34,36,false),{col:lab||[.96,.95,.9],rough:.8,two:1,p:[0,h*.38,0]},g);
+ S.add(G.cyl(.198,.03,36,false),{col:cap,rough:.6,two:1,p:[0,h*.38+h*.13,0]},g);return g};
+P.dish=function(S,par,x,z,n,col){var g=S.group({p:[x,0,z]},par),i;for(i=0;i<n;i++){S.add(G.lathe([[.47,.11],[.47,.015],[.44,0],[0,0]],40,true),GL({alpha:.3,p:[0,i*.12,0]}),g);S.add(G.disc(.44,40,0),{col:col||[.7,.12,.12],rough:.2,wet:.8,cast:0,p:[0,.04+i*.12,0],order:3},g)}return g};
+P.stand=function(S,par,x,z){var g=S.group({p:[x,0,z]},par);
+ S.add(box(.85,.07,.5),mat('steel',{p:[0,.035,0]}),g);S.add(G.cyl(.032,2.6,14),mat('steel',{p:[-.2,1.3,0]}),g);
+ S.add(box(.34,.06,.07),mat('steel',{p:[.0,1.45,0]}),g);S.add(G.cyl(.06,.1,14),mat('steel',{p:[-.2,1.45,0],r:[PI/2,0,0]}),g);
+ S.add(G.torus(.2,.015,24,6),mat('steel',{p:[.2,1.45,0]}),g);return g};
+P.tray=function(S,par,x,z,ry,cols){var g=S.group({p:[x,0,z],r:[0,ry||0,0]},par);
+ S.add(box(1.5,.05,.85),{col:[.95,.95,.96],rough:.45,spec:.5,p:[0,.025,0]},g);
+ cols.forEach(function(c,i){S.add(G.cyl(.12,.16,18),{col:c,alpha:.7,rough:.2,wet:.6,two:0,p:[-.5+i*.33,.13,.1]},g)});return g};
+var API={box:box,P:P,GL:GL,LQ:LQ,mat:mat,tubeProf:tubeProf,rim:rim,M:M};
+/* Anordnung der Laborbank */
+API.build=function(S,y,sc,kind,slabOnly){var g=S.group({p:[0,y,0],s:[sc,sc,sc]}),an={};
+ P.slab(S,g);
+ if(slabOnly)return {g:g,burner:null};
+ P.rack(S,g,-3.5,-1.3,.35,[[.95,.4,.45],[.4,.75,.95],[.55,.9,.5],[.98,.85,.3]]);
+ an.b=P.burner(S,g,3.4,-1.3);
+ P.flask(S,g,-3.6,1.7,[.5,.85,.55]);P.beaker(S,g,-2.8,2.5,[.95,.75,.3],.8);
+ P.bottle(S,g,-1.9,-2.9,[.55,.32,.1],[.08,.08,.09]);P.bottle(S,g,-1.15,-3.0,[.2,.5,.3],[.8,.2,.2],[.9,.95,.9],.55);P.bottle(S,g,-.4,-2.9,[.7,.85,.95],[.1,.2,.55],null,.7);
+ P.dish(S,g,1.4,-2.9,3);P.stand(S,g,4.2,-2.6);
+ P.tray(S,g,3.5,2.2,-.3,[[.4,.7,.95],[.95,.5,.5],[.6,.9,.6]]);
+ return {g:g,burner:an.b}};
+return API})();
+/* ---- Szenen auf die Laborbank setzen ---- */
+var BNK={on:true};
+function benchWrap(f,b,sp,k){var S=K3.S,ob=null,by=0,_add=S.add,_disc=KD3.disc;
+ if(!BNK.on){f(b,sp);return}
+ KD3.disc=function(){var g=_disc.apply(KD3,arguments);g._r=arguments[0];return g};
+ S.add=function(g,o,par){var n=_add.apply(S,arguments);if(!ob&&!par&&g&&g._r>=7.5&&o&&o.p){ob=n;by=o.p[1]}return n};
+ try{f(b,sp)}finally{S.add=_add;KD3.disc=_disc}
+ if(!ob)return;
+ var tk=k.indexOf('t_')===0,sc=by<-1.5?2.3:1,bk=LB3.build(S,by,sc,k,tk),slab=bk.g.kids[0],t=0,wide=false,saved=null,tw=null,c=S.cam,w=document.getElementById('v3c');
+ ob.visible=false;
+ var rb=S.nodes.filter(function(n){return n.unlit&&n.tex&&n.two&&n.mesh})[0];if(rb)rb.col=[1.55,1.6,1.7];
+ S.lt.shArea=Math.max(S.lt.shArea||3,4.8*sc);c.dmax=Math.max(c.dmax||12,15*sc);
+ if(w){w.classList.add('bn');if(!tk){var bt=document.createElement('button');bt.className='bnw';bt.type='button';bt.textContent='🔭';bt.setAttribute('aria-label','Ganze Laborbank zeigen');bt.title='Ganze Laborbank';w.appendChild(bt);
+  bt.onclick=function(e){e.stopPropagation();wide=!wide;var cc=S.cam;if(wide){saved={yaw:cc.yaw,pitch:cc.pitch,dist:cc.dist,ty:cc.ty,tx:cc.tx,tz:cc.tz,auto:cc.auto};cc.auto=0;tw={yaw:cc.yaw,pitch:.62,dist:13*sc,ty:by*.5,tx:0,tz:0}}else{tw=saved||null;if(saved)cc.auto=saved.auto}bt.setAttribute('aria-pressed',String(wide));bt.textContent=wide?'🔬':'🔭'};}}
+ var prev=S.onframe;
+ S.onframe=function(dt){if(prev)prev(dt);t+=dt;var k2=Math.min(1,dt*4),cc=S.cam;
+  var oc=ob.col,cl=oc.map(function(v){return v<.5?Math.min(.62,v*1.7+.05):v});slab.col=cl;
+  if(bk.burner){var fl=1+.1*Math.sin(t*23)+.06*Math.sin(t*37.3);bk.burner.f.s=[1,fl,1];bk.burner.f2.s=[1,fl*.95,1]}
+  if(tw){var d=0;['yaw','pitch','dist','ty','tx','tz'].forEach(function(q){var df=tw[q]-cc[q];if(q==='yaw')df=Math.atan2(Math.sin(df),Math.cos(df));cc[q]+=df*k2;d+=Math.abs(df)});if(d<.01)tw=null}}};
+(function(){var skip={cell:1,cellx:1,micro:1};Object.keys(SC3).forEach(function(k){if(skip[k]||k.indexOf('chem')===0)return;var f=SC3[k];SC3[k]=function(b,sp){benchWrap(f,b,sp,k)}})})();
+(function(){var st=document.createElement('style');st.textContent='.v3c.bn{background:radial-gradient(circle at 50% 30%,#f3f7fb,#b3c4d6)}.bnw{position:absolute;right:8px;top:8px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(15,23,42,.62);color:#fff;font-size:1.15rem;cursor:pointer}.bnw[aria-pressed=true]{background:#f59e0b}';document.head.appendChild(st)})();
+
+/* ===== 3D-Photometer (kd-v32): Aufbau, Strahlengang, Messen, Quiz ===== */
+T3.chem='Photometer in 3D';T3.chemq='3D-Quiz: Photometer';
+HT3.chem='👆 Tippe ein Bauteil oder seine Beschriftung an. Ziehen dreht die Ansicht.';
+HT3.chemq='👆 Tippe auf den Punkt, der zur Frage passt. Mit dem Finger kannst du die Szene drehen.';
+(function(){var st=document.createElement('style');st.textContent='.chs{display:flex;flex-direction:column;gap:6px;margin:6px 0}.chs label{font-size:.82rem;display:block}.chs input[type=range]{width:100%}'+
+ '.chc{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(255,255,255,.96);color:#1e293b;border-radius:14px;padding:10px 12px;box-shadow:0 4px 18px rgba(15,23,42,.28);font-size:.8rem;line-height:1.38;max-height:70%;overflow:auto}.chc h4{margin:0 0 4px;font-size:.95rem;display:flex;gap:6px;align-items:center}.chc h4 i{font-style:normal;flex:none}.chc p{margin:3px 0}.chc b.k{color:#0f766e}.chc .chn{display:flex;gap:6px;margin-top:8px}.chc .chn button{flex:1;min-height:36px;white-space:nowrap;padding:0 4px;border-radius:10px;border:0;background:#0f766e;color:#fff;font-weight:700;font-size:.8rem;cursor:pointer}.chc .chn button.x{flex:none;width:44px;background:#e2e8f0;color:#334155}'+
+ '.chh{position:absolute;left:8px;bottom:8px;z-index:3;background:#08150f;color:#4ade80;border-radius:12px;padding:8px 12px;font-family:ui-monospace,Menlo,monospace;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;min-width:128px}.chh .e{font-size:1.7rem;font-weight:700;line-height:1.1}.chh .s{font-size:.78rem;opacity:.9}.chh .n{font-size:.66rem;opacity:.7;margin-top:2px}'+
+ '.cxo .cxt.chl{font-size:.74rem}.cxo .cxt.on{background:#f59e0b;color:#111}';
+ document.head.appendChild(st)})();
+function chWl(l){l=Math.max(380,Math.min(780,l));var r=0,g=0,b=0,f;
+ if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else{r=1}
+ f=l<420?.35+.65*(l-380)/40:l>700?.35+.65*(780-l)/80:1;return [Math.pow(r*f,.8),Math.pow(g*f,.8),Math.pow(b*f,.8)]}
+function chEps(wl){return Math.exp(-Math.pow((wl-540)/62,2))}
+var CHINFO={
+ lq:['💡','Lichtquelle',[['Aufgabe','Sie sendet weißes Licht aus, also alle Farben gemischt.'],['Typisch','Halogenlampe für sichtbares Licht, Deuteriumlampe für UV.'],['Merke','Die Lampe muss gleichmäßig hell leuchten. Darum lässt man das Gerät vor der Messung warm laufen.']]],
+ pr:['🌈','Prisma (Monochromator)',[['Aufgabe','Es zerlegt das weiße Licht in die Spektralfarben, wie ein Regenbogen. Ein Gitter kann das auch.'],['Im Gerät','Durch Drehen des Prismas wählst du die Wellenlänge. Dann trifft eine andere Farbe die Blende.'],['Merke','Prisma (oder Gitter) und Ausgangsblende zusammen heißen Monochromator.']]],
+ bl:['🔍','Ausgangsblende',[['Aufgabe','Ein schmaler Spalt. Nur eine Farbe (ein enger Wellenlängenbereich) kommt hindurch, alle anderen werden abgeblockt.'],['Im Strahl','Das Licht hinter dem Spalt hat die Intensität I₀. Sie wird gemessen, bevor die Probe etwas schluckt.'],['Merke','Je schmaler der Spalt, desto reiner das Licht, aber desto dunkler.']]],
+ ku:['🧪','Küvette mit Probe',[['Aufgabe','Das kleine Gefäß mit der Lösung, meist 1 cm breit (Schichtdicke d). Die Probe schluckt einen Teil des Lichts.'],['Im Strahl','Absorbiert wird die Extinktion E, durchgelassen die Transmission T. Je mehr Analyt, desto mehr Licht verschwindet (Lambert-Beer: E = ε · c · d).'],['Merke','Nur an den matten Seiten anfassen. Fingerabdrücke auf den klaren Seiten verfälschen den Wert.']]],
+ de:['📡','Detektor',[['Aufgabe','Er misst die Intensität I des Lichts, das durch die Küvette gekommen ist.'],['Im Gerät','Eine Fotodiode wandelt Licht in elektrischen Strom um. Weniger Licht heißt weniger Strom.'],['Merke','Aus I und I₀ berechnet das Gerät T = I : I₀.']]],
+ an:['🖥️','Anzeige',[['Aufgabe','Sie zeigt Transmission T (in %) oder Extinktion E.'],['Rechnung','E = −lg T. Bei T = 10 % ist E = 1, bei T = 1 % ist E = 2.'],['Merke','Vorher immer Nullabgleich mit dem Leerwert, sonst ist die Anzeige verfälscht.']]]};
+SC3.chemq=function(b,sp){SC3.chem(b,sp,true)};
+SC3.chem=function(b,sp,quiz){
+var S=K3.S,ui=$('#v3u'),tx=$('#v3t'),yb=1.0,view=null,t=0,cur=null,mode='x',OV=null,LB=[],NA=innerWidth<400,PI=Math.PI,
+ QZ=quiz?{mark:{},qs:[],i:0,ok:0,ans:null}:null,
+ ST={wl:540,c:60,inH:'A',blank:false,off:0,tc:null},
+ HM=[.5,.95,NA?12.6:11.4,.3,.15,-.1],wc=document.getElementById('v3c');
+S.cam.dmin=2.2;S.cam.dmax=18;S.cam.min=-.2;S.cam.max=1.45;S.cam.auto=0;K3.asp=1.12;k3fit();
+S.cam.yaw=HM[0];S.cam.pitch=HM[1];S.cam.dist=HM[2];S.cam.ty=HM[3];S.cam.tx=HM[4];S.cam.tz=HM[5];
+if(wc)wc.classList.add('bn');var rbk=S.nodes.filter(function(n){return n.unlit&&n.tex&&n.two&&n.mesh})[0];if(rbk)rbk.col=[1.55,1.6,1.7];
+var P=LB3.P,BX=LB3.box,GL=LB3.GL,LQ=LB3.LQ,bk=LB3.build(S,0,1,'chem',true),root=bk.g;
+function add(g,o,par){return S.add(g,o,par||root)}
+function grp(o,par){return S.group(o,par||root)}
+var DK={col:[.2,.23,.28],rough:.6,spec:.25,metal:0},WH={col:[.9,.92,.95],rough:.45,spec:.5},TL={col:[.06,.55,.5],rough:.4,spec:.7};
+function mk(b0,x){return Object.assign({},b0,x)}
+var parts=[];function part(id,anchor,cam,r){var p={id:id,a:anchor,cam:cam,r:r||.9,nodes:[],q:null};parts.push(p);return p}
+function an(p,g,o,par){var n=add(g,o,par);n.em0=(o.em||[0,0,0]).slice();p.nodes.push(n);return n}
+function orient(d){return orient3(d)}
+/* ---------- Lichtquelle ---------- */
+var LX=-2.3,LZ=-1.9,pL=part('lq',[LX,yb+.3,LZ],[.7,.55,6.2,.45,LX+.2,LZ],1.0);
+an(pL,BX(1.0,.45,.95),mk(DK,{p:[LX-.3,.225,LZ]}));
+an(pL,BX(.9,1.1,1.0),mk(DK,{p:[LX-.35,yb,LZ]}));
+for(var fi=0;fi<5;fi++)an(pL,BX(.05,.34,.9),mk(DK,{col:[.32,.35,.4],p:[LX-.6+fi*.17,yb+.72,LZ]}));
+an(pL,BX(.55,1.1,1.0),GL({p:[LX+.37,yb,LZ],alpha:.16}));
+an(pL,KD3.lathe([[.34,.5],[.3,.28],[.18,.08],[0,0]],30,true),mk({col:[.82,.84,.88],metal:.9,rough:.2,spec:1.4},{p:[LX-.02,yb,LZ],r:[0,0,-PI/2],two:1}));
+var bulb=an(pL,KD3.sphere(.17,22,16),{col:[1,.9,.6],unlit:1,em:[2.2,1.8,.9],p:[LX+.28,yb,LZ]});bulb.em0=[2.2,1.8,.9];
+var glow=add(KD3.sphere(.5,20,14),{col:[1,.85,.5],alpha:.14,unlit:1,add:1,cast:0,order:9,p:[LX+.28,yb,LZ]});
+an(pL,KD3.torus(.38,.03,28,8),mk(TL,{p:[LX+.64,yb,LZ],r:[0,0,PI/2]}));
+/* Eintrittsspalt */
+add(BX(.06,1.15,.62),mk(DK,{p:[-1.05,yb,LZ+.43]}));add(BX(.06,1.15,.62),mk(DK,{p:[-1.05,yb,LZ-.43]}));add(BX(.1,.3,.9),mk(DK,{p:[-1.05,yb-.65,LZ]}));
+/* ---------- Prisma ---------- */
+var PX=.1,pP=part('pr',[PX,yb+.7,LZ],[.55,.6,5.6,.5,PX,LZ],.9);
+an(pP,KD3.cyl(.3,.34,28),mk(DK,{p:[PX,.1,LZ]}));an(pP,KD3.cyl(.62,.1,40),mk(DK,{col:[.3,.33,.38],p:[PX,.4,LZ]}));
+an(pP,KD3.cyl(.62,.025,40),mk(TL,{p:[PX,.5,LZ]}));
+(function(){var pg=KD3.geo(),tri=[[-.55,-.62],[-.55,.62],[.62,0]],hh=.6,k,cx=-.16;
+ for(k=0;k<3;k++){var a=tri[k],c2=tri[(k+1)%3],dx=c2[0]-a[0],dz=c2[1]-a[1],l=Math.hypot(dx,dz),nx=dz/l,nz=-dx/l;if(nx*(a[0]-cx)+nz*(a[1])<0){nx=-nx;nz=-nz}
+  var i0=KD3.addV(pg,a[0],-hh,a[1],nx,0,nz,0,0),i1=KD3.addV(pg,c2[0],-hh,c2[1],nx,0,nz,1,0),i2=KD3.addV(pg,c2[0],hh,c2[1],nx,0,nz,1,1),i3=KD3.addV(pg,a[0],hh,a[1],nx,0,nz,0,1);pg.i.push(i0,i1,i2,i0,i2,i3,i0,i2,i1,i0,i3,i2)}
+ [-1,1].forEach(function(s){var ids=tri.map(function(q){return KD3.addV(pg,q[0],s*hh,q[1],0,s,0,0,0)});pg.i.push(ids[0],ids[1],ids[2],ids[0],ids[2],ids[1])});
+ an(pP,pg,{col:[.55,.85,1],alpha:.32,rough:.02,wet:1,two:1,spec:1.2,cast:0,order:6,sss:.1,p:[PX,yb+.02,LZ]});
+ an(pP,pg,{col:[.5,.8,1],alpha:.07,unlit:1,add:1,cast:0,order:8,s:[1.01,1.01,1.01],p:[PX,yb+.02,LZ]})})();
+var prism=pP.nodes[pP.nodes.length-2],prism2=pP.nodes[pP.nodes.length-1];
+/* ---------- Ausgangsblende ---------- */
+var BZ=-.7,SX=.1,pB=part('bl',[SX+.7,yb+.4,BZ],[.45,.6,6.0,.5,SX,BZ],1.0);
+an(pB,BX(.5,.5,.5),mk(DK,{p:[SX,.25,BZ]}));
+an(pB,BX(1.1,1.0,.1),mk(DK,{p:[SX-.04-.55,yb,BZ]}));an(pB,BX(1.1,1.0,.1),mk(DK,{p:[SX+.04+.55,yb,BZ]}));
+an(pB,BX(.026,1.04,.14),mk(TL,{p:[SX-.045,yb,BZ]}));an(pB,BX(.026,1.04,.14),mk(TL,{p:[SX+.045,yb,BZ]}));
+/* ---------- Küvettenhalter und Küvetten ---------- */
+var CZ=.6,pC=part('ku',[SX,yb+.85,CZ],[.5,.6,5.4,.45,SX,CZ],.8);
+an(pC,BX(1.35,.46,1.1),mk(DK,{p:[SX,.23,CZ]}));an(pC,BX(.12,1.35,1.1),mk(DK,{p:[SX-.66,.46+.67,CZ]}));an(pC,BX(.12,1.35,1.1),mk(DK,{p:[SX+.66,.46+.67,CZ]}));
+an(pC,BX(1.44,.08,.5),mk(TL,{p:[SX,.5,CZ]}));
+var HP=[SX,.46,CZ],RA=[-2.35,.14,1.2],RB=[-1.6,.14,1.2];
+function cuv(pos){var g=grp({p:pos.slice()});
+ S.add(BX(.5,1.3,.5),GL({p:[0,.65,0],alpha:.18}),g);S.add(BX(.04,1.25,.46),{col:[.96,.97,.98],alpha:.6,rough:.8,cast:0,order:5,p:[-.26,.64,0]},g);S.add(BX(.04,1.25,.46),{col:[.96,.97,.98],alpha:.6,rough:.8,cast:0,order:5,p:[.26,.64,0]},g);
+ var lq=S.add(BX(.4,.78,.4),LQ([.9,.95,.98],{p:[0,.4,0],alpha:.5}),g);S.add(BX(.52,.04,.52),{col:[.92,.95,.98],alpha:.5,rough:.1,wet:1,cast:0,order:7,p:[0,1.3,0]},g);return {g:g,lq:lq}}
+var cvA=cuv(HP),cvB=cuv(RB);
+/* Küvettenablage */
+add(BX(2.2,.1,.95),{col:[.94,.95,.97],rough:.4,spec:.5,p:[-1.98,.05,1.2]});
+[-2.35,-1.6].forEach(function(x){add(BX(.62,.04,.62),mk(TL,{p:[x,.115,1.2]}))});
+function lbl(txt,x,z,col){var c=cvs3(256,96),g=c.getContext('2d');g.fillStyle='rgba(255,255,255,0)';g.fillRect(0,0,256,96);g.fillStyle=col;g.font='700 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,50);
+ var q=KD3.geo();[[-.5,0,0,0],[.5,0,1,0],[.5,0,1,1],[-.5,0,0,1]].forEach(function(v){KD3.addV(q,v[0],0,v[1],0,1,0,v[2],v[3])});q.i.push(0,2,1,0,3,2);
+ add(q,{col:[1,1,1],tex:S.texture(c),unlit:1,cast:0,alpha:.999,order:2,p:[x,.105,z+.62],s:[1.5,1,.5]})}
+lbl('Leerwert',-2.35,1.2,'#0f766e');lbl('Probe',-1.6,1.2,'#a21caf');
+/* ---------- Detektor ---------- */
+var DZ=1.85,pD=part('de',[SX,yb+.7,DZ],[.5,.6,5.4,.5,SX,DZ],.8);
+an(pD,BX(.9,.5,.8),mk(DK,{p:[SX,.25,DZ]}));an(pD,BX(.8,.8,.8),mk(WH,{p:[SX,yb,DZ+.1]}));
+an(pD,KD3.cyl(.3,.07,28),mk({col:[.05,.08,.18],rough:.1,spec:1.6,wet:.7},{p:[SX,yb,DZ-.3],r:orient([0,0,-1]),em:[0,0,.03]}));
+var diode=pD.nodes[pD.nodes.length-1];an(pD,KD3.torus(.31,.03,28,8),mk(TL,{p:[SX,yb,DZ-.3],r:orient([0,0,-1])}));
+an(pD,BX(.18,.1,.4),mk(DK,{p:[SX+.3,yb-.55,DZ+.12]}));
+/* ---------- Anzeige ---------- */
+var AX=2.5,AZ=1.0,pA=part('an',[AX,.95,AZ],[-.3,.55,5.4,.4,AX,AZ],1.0);
+var dg=grp({p:[AX,0,AZ],r:[0,-.55,0]});
+S.add(BX(1.7,.22,1.0),mk(DK,{p:[0,.11,0]}),dg);pA.nodes.push(S.add(BX(1.6,1.05,.2),mk(DK,{col:[.24,.26,.3],p:[0,.8,.1],r:[-.22,0,0]}),dg));
+S.add(BX(.32,.04,.16),mk(TL,{p:[.75,.24,-.3]}),dg);S.add(BX(.32,.04,.16),mk({col:[.8,.3,.3],rough:.4},{p:[.4,.24,-.3]}),dg);
+var dcv=cvs3(512,256),dtx=S.texture(dcv),qd=KD3.geo();[[-.72,-.42,0,0],[.72,-.42,1,0],[.72,.42,1,1],[-.72,.42,0,1]].forEach(function(v){KD3.addV(qd,v[0],v[1],0,0,0,1,v[2],v[3])});qd.i.push(0,1,2,0,2,3);
+var scr=S.add(qd,{col:[1,1,1],tex:dtx,unlit:1,cast:0,p:[0,.85,.215],r:[-.22,0,0]},dg);pA.nodes.push(scr);
+add(KD3.tube([[SX+.3,yb-.55,DZ+.22],[SX+.5,.12,DZ+.6],[AX-.7,.12,AZ+.5],[AX-.8,.14,AZ+.2]],.04,8,true),{col:[.1,.1,.12],rough:.6});
+/* ---------- Anzeige-Berechnung ---------- */
+function eTot(inH,wl,c){return inH==='A'?.04:.04+1.45*(c/100)*chEps(wl)}
+function fm(v,n){return v.toFixed(n).replace('.',',')}
+var hud=null;if(wc&&!QZ){hud=document.createElement('div');hud.className='chh';hud.style.display='none';wc.appendChild(hud);K3.clean.push(function(){hud=null})}
+function disp(){var E=eTot(ST.inH,ST.wl,ST.c),Ev=Math.max(-.2,E-ST.off),T=Math.pow(10,-E),c=dcv.getContext('2d');
+ c.fillStyle='#08150f';c.fillRect(0,0,512,256);c.fillStyle='#4ade80';c.font='700 108px monospace';c.textAlign='left';c.fillText('E '+Ev.toFixed(3),24,118);
+ c.font='600 44px monospace';c.fillText(ST.wl+' nm',24,184);c.fillText('T '+(T*100).toFixed(1)+'%',250,184);c.font='28px monospace';c.fillStyle=ST.blank?'#22c55e':'#f59e0b';c.fillText(ST.blank?'Nullabgleich ok':'Nullabgleich fehlt',24,236);S.update(dtx,dcv);
+ if(hud)hud.innerHTML='<div class="e">E '+fm(Ev,3)+'</div><div class="s">'+ST.wl+' nm · T '+fm(T*100,1)+' %</div><div class="n">'+(ST.blank?'Nullabgleich ok':'Nullabgleich fehlt')+'</div>'}
+/* ---------- Strahlen und Lichtpakete ---------- */
+function seg(a,b,r,o){var g=grp({}),c=S.add(KD3.cyl(1,1,10,false),Object.assign({cast:0,unlit:1,add:1,order:9,two:1},o||{}),g);g._c=c;seg.set(g,a,b,r);return g}
+seg.set=function(g,a,b,r){var d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(d[0],d[1],d[2])||.001;g.p=a.slice();g.r=orient(d);g._c.s=[r,l,r];g._c.p=[0,l/2,0]};
+var FY=[PX+.18,yb,LZ-.02],wls=[400,430,460,490,520,550,580,610,640,670,700],fan=[],spots=[],spots2=[],k;
+var wbeam=seg([LX+.7,yb,LZ],[PX-.5,yb,LZ],.05,{col:[1,.95,.85],alpha:.85}),wbg=seg([LX+.7,yb,LZ],[PX-.5,yb,LZ],.12,{col:[1,.95,.85],alpha:.18});
+wls.forEach(function(w){fan.push(seg(FY,[SX,yb,BZ-.05],.022,{col:chWl(w),alpha:.5}));spots.push(S.add(KD3.sphere(.06,10,8),{col:chWl(w),unlit:1,add:1,alpha:.9,cast:0,order:9,p:[SX,yb,BZ+.07]},root))});
+var CIN=CZ-.26,COUT=CZ+.26,DIN=DZ-.34;
+var bs1=seg([SX,yb,BZ-.02],[SX,yb,CIN],.045,{col:[1,1,1],alpha:.95}),bg1=seg([SX,yb,BZ-.02],[SX,yb,CIN],.12,{col:[1,1,1],alpha:.22}),
+    bs2=seg([SX,yb,CIN],[SX,yb,COUT],.045,{col:[1,1,1],alpha:.8}),bs3=seg([SX,yb,COUT],[SX,yb,DIN],.045,{col:[1,1,1],alpha:.7}),bg3=seg([SX,yb,COUT],[SX,yb,DIN],.12,{col:[1,1,1],alpha:.2});
+function zs(w){return (w-550)*.0062}
+function setBeam(){var w=ST.wl,col=chWl(w),E=eTot(ST.inH,w,ST.c),T=Math.pow(10,-E);
+ fan.forEach(function(g,i){var dx=(wls[i]-w)*.0062,pass=Math.abs(dx)<.05;seg.set(g,FY,[SX+dx,yb,BZ-.05],.022);g._c.col=chWl(wls[i]);g._c.alpha=pass?0:.5;spots[i].p=[SX+dx,yb,BZ+.07];spots[i].visible=true;spots[i].s=pass?[0,0,0]:[1,1,1]});
+ [bs1,bs2,bs3,bg1,bg3].forEach(function(g){g._c.col=col});bs2._c.alpha=.95*(.5+.5*T);bs3._c.alpha=Math.max(.05,.95*T);bg3._c.alpha=Math.max(.02,.22*T);
+ prism.r=[0,(w-550)*.0009,0];prism2.r=prism.r;diode.em=[.03+.5*T*col[0],.03+.5*T*col[1],.06+.7*T*col[2]];diode.em0=diode.em.slice();ST.T=T;ST.col=col}
+var PK=[],NPK=16,pl=[[LX+.7,yb,LZ],[PX-.5,yb,LZ],[FY[0],yb,FY[2]],[SX,yb,BZ-.02],[SX,yb,CIN],[SX,yb,COUT],[SX,yb,DIN]],plL=[],tot=0;
+(function(){for(var i=1;i<pl.length;i++){var d=Math.hypot(pl[i][0]-pl[i-1][0],pl[i][1]-pl[i-1][1],pl[i][2]-pl[i-1][2]);plL.push(d);tot+=d}
+ for(i=0;i<NPK;i++)PK.push({n:add(KD3.sphere(.07,10,8),{col:[1,1,1],unlit:1,add:1,alpha:.95,cast:0,order:10,p:[0,-9,0]}),s:i/NPK*tot,cy:0})})();
+function rnd(i,c){var x=Math.sin(i*12.9898+c*78.233)*43758.5453;return x-Math.floor(x)}
+function pkStep(dt){var i,p,s,k2,acc,u,a,b,e,T=ST.T==null?1:ST.T;
+ for(i=0;i<PK.length;i++){p=PK[i];p.s+=dt*1.5;if(p.s>=tot){p.s-=tot;p.cy++}s=p.s;acc=0;
+  for(k2=0;k2<plL.length;k2++){if(s<=acc+plL[k2])break;acc+=plL[k2]}if(k2>=plL.length)k2=plL.length-1;u=(s-acc)/plL[k2];a=pl[k2];b=pl[k2+1];
+  p.n.p=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+  var sc=1;if(k2<2){p.n.col=[1,.96,.85]}else{p.n.col=ST.col||[1,1,1]}
+  if(k2===4){sc=Math.max(0,1-(1-Math.pow(T,u))*0+0);if(rnd(i,p.cy)>Math.pow(T,u))sc=0}
+  else if(k2>=5){if(rnd(i,p.cy)>T)sc=0}
+  p.n.s=[sc,sc,sc]}}
+function setLiq(){var c=ST.c/100,lc=[.93,.96,.98],mc=[.82,.12,.5],f=Math.min(1,.12+.88*c);cvB.lq.col=[lc[0]+(mc[0]-lc[0])*f,lc[1]+(mc[1]-lc[1])*f,lc[2]+(mc[2]-lc[2])*f];cvB.lq.alpha=.5+.38*f;cvA.lq.col=[.9,.95,.98];cvA.lq.alpha=.45}
+/* Küvette wechseln */
+function swap(to){if(ST.inH===to||ST.tc)return;var out=ST.inH==='A'?cvA:cvB,inn=to==='A'?cvA:cvB,ro=ST.inH==='A'?RA:RB,ri=to==='A'?RA:RB;ST.tc={t:0,out:out,inn:inn,ro:ro,ri:ri,to:to}}
+function lerp3(a,b,v){return [a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v,a[2]+(b[2]-a[2])*v]}
+function stepTc(dt){var q=ST.tc;if(!q)return;q.t+=dt/1.8;var u=Math.min(1,q.t),up=[HP[0],HP[1]+1.8,HP[2]];
+ var pO=u<.4?lerp3(HP,up,u/.4):lerp3(up,[q.ro[0],q.ro[1]+1.8,q.ro[2]],Math.min(1,(u-.4)/.4));if(u>=.8)pO=lerp3([q.ro[0],q.ro[1]+1.8,q.ro[2]],q.ro,(u-.8)/.2);
+ var ai=[q.ri[0],q.ri[1]+1.8,q.ri[2]],pI=u<.4?q.ri:u<.7?lerp3(ai,up,(u-.4)/.3):lerp3(up,HP,(u-.7)/.3);if(u<.4)pI=lerp3(q.ri,ai,u/.4);
+ q.out.g.p=u<1?pO:q.ro.slice();q.inn.g.p=u<1?pI:HP.slice();if(u>=1){ST.inH=q.to;ST.tc=null;upd()}}
+function upd(){setLiq();setBeam();disp();if(mode==='m')mtext()}
+/* ---------- Beschriftungen ---------- */
+LB=parts.map(function(p){return {p:p,id:p.id,t:CHINFO[p.id][1].replace(' (Monochromator)','').replace(' mit Probe','')}});
+function ovBuild(){var w=$('#v3c');if(OV&&OV.parentNode)OV.parentNode.removeChild(OV);OV=document.createElement('div');OV.className='cxo';OV.innerHTML='<svg class="cxsv"></svg>'+LB.map(function(l,i){return QZ?'<button class="cxq" data-i="'+i+'" aria-label="Bauteil '+(i+1)+'"></button>':'<span class="cxt chl" data-i="'+i+'" role="button" tabindex="0">'+l.t+'</span>'}).join('');w.appendChild(OV);
+ K3.clean.push(function(){OV=null});OV.onclick=function(e){var s=e.target.closest('.cxt,.cxq');if(s)(QZ?qAns:pick)(LB[+s.dataset.i].id)};OV.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){var s=e.target.closest('.cxt,.cxq');if(s){e.preventDefault();(QZ?qAns:pick)(LB[+s.dataset.i].id)}}}}
+var SCR={};
+function ovPlace(){if(!OV||!S.vp)return;var W=K3.cw,H=K3.ch,sv=OV.firstChild,ch=OV.children,i,l,e,p,x,y,h='',show=QZ||(mode==='x'),side={L:[],R:[]};OV.style.display=show?'block':'none';if(!show)return;
+ OV.style.left=K3.cv.offsetLeft+'px';OV.style.top=K3.cv.offsetTop+'px';OV.style.width=W+'px';OV.style.height=H+'px';sv.setAttribute('width',W);sv.setAttribute('height',H);
+ for(i=0;i<LB.length;i++){l=LB[i];e=ch[i+1];p=KD3.m4.pt(S.vp,l.p.a[0],l.p.a[1],l.p.a[2]);x=(p[0]*.5+.5)*W;y=(1-(p[1]*.5+.5))*H;l.x=x;l.y=y;
+  if(QZ){e.style.left=(x-13)+'px';e.style.top=(y-13)+'px';e.className='cxq'+(QZ.mark[l.id]?' '+QZ.mark[l.id]:'');continue}
+  l.w=e.offsetWidth;l.h=e.offsetHeight;l.e=e;side[x<W*.5?'L':'R'].push(l)}
+ if(QZ)return;
+ ['L','R'].forEach(function(sd){var a=side[sd].sort(function(m,n){return m.y-n.y}),gap=34,j,minY=8,maxY=H-8-(a.length?a[0].h:26);
+  for(j=0;j<a.length;j++){a[j].ty=Math.max(j?a[j-1].ty+gap:minY+4,a[j].y-a[j].h/2)}
+  for(j=a.length-1;j>=0;j--){var lim=j===a.length-1?H-12-a[j].h:a[j+1].ty-gap;if(a[j].ty>lim)a[j].ty=lim}
+  for(j=0;j<a.length;j++){var l2=a[j],ex=sd==='L'?6:W-l2.w-6;l2.e.style.left=ex+'px';l2.e.style.top=l2.ty+'px';l2.e.classList.toggle('on',!!(cur&&cur.id===l2.id));
+   var on=cur&&cur.id===l2.id,x1=sd==='L'?ex+l2.w:ex,y1=l2.ty+l2.h/2;
+   h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+l2.x+'" y2="'+l2.y+'" stroke="'+(on?'#f59e0b':'rgba(30,41,59,.7)')+'" stroke-width="'+(on?2:1.3)+'"/><circle cx="'+l2.x+'" cy="'+l2.y+'" r="'+(on?4.5:3.4)+'" fill="'+(on?'#f59e0b':'#1e293b')+'"/>'}});
+ sv.innerHTML=h}
+/* ---------- Erklärkarte ---------- */
+var CARD=null,ORDER=['lq','pr','bl','ku','de','an'];
+function partBy(id){return parts.filter(function(x){return x.id===id})[0]}
+var CXP=false;
+function cardHtml(id){var f=CHINFO[id],i=ORDER.indexOf(id),h='<h4><i aria-hidden="true">'+f[0]+'</i>'+f[1]+'</h4>';
+ h+='<p><b class="k">'+f[2][0][0]+':</b> '+f[2][0][1]+'</p>';
+ if(CXP){f[2].slice(1).forEach(function(r){h+='<p><b class="k">'+r[0]+':</b> '+r[1]+'</p>'})}
+ h+='<div class="chn"><button data-cn="p" aria-label="Vorheriges Bauteil">◀</button><button data-cn="m" aria-expanded="'+CXP+'">'+(CXP?'Weniger ▴':'Mehr ▾')+'</button><button data-cn="n" aria-label="Nächstes Bauteil: '+CHINFO[ORDER[(i+1)%6]][1]+'">Weiter ▶</button><button class="x" data-cn="x" aria-label="Schließen">✕</button></div>';return h}
+function showCard(id){if(!wc)return;[].forEach.call(wc.querySelectorAll('.v3h'),function(h){h.style.display='none'});if(!CARD){CARD=document.createElement('div');CARD.className='chc';CARD.setAttribute('role','region');CARD.setAttribute('aria-live','polite');wc.appendChild(CARD);
+ CARD.onclick=function(e){var b=e.target.closest('[data-cn]');if(!b)return;e.stopPropagation();var i=ORDER.indexOf(cur?cur.id:'lq'),c=b.dataset.cn;if(c==='x')home();else if(c==='m'){CXP=!CXP;showCard(cur.id)}else if(c==='n')pick(ORDER[(i+1)%6]);else pick(ORDER[(i+5)%6])};K3.clean.push(function(){CARD=null})}
+ CARD.innerHTML=cardHtml(id);CARD.style.display='block';CARD.scrollTop=0}
+function hideCard(){if(CARD)CARD.style.display='none'}
+function pick(id){var p=partBy(id);if(!p)return;cur=p;S.cam.auto=0;view=k3cam(S,p.cam[0],p.cam[1],p.cam[2],p.cam[3],p.cam[4],p.cam[5]);
+ if(mode!=='x'){mode='x';xUI();hideHud()}showCard(id);tx.innerHTML='<b>'+CHINFO[id][1]+'</b> ist ausgewählt. '+k3s('Die Erklärung steht im Bild. Mit ◀ und ▶ gehst du den Weg des Lichts entlang.');chips()}
+function home(){cur=null;hideCard();view=k3cam(S,HM[0],HM[1],HM[2],HM[3],HM[4],HM[5]);tx.innerHTML='<b>So läuft das Licht durch das Photometer:</b> Lampe → Prisma → Spalt → Küvette → Detektor → Anzeige. '+k3s('Tippe auf ein Bauteil oder eine Beschriftung. Schematisch, nicht maßstabsgetreu.');chips()}
+function chips(){[].forEach.call(ui.querySelectorAll('[data-m]'),function(bn){bn.setAttribute('aria-pressed',String(!!(cur&&bn.dataset.m===cur.id)))})}
+function hideHud(){if(hud)hud.style.display='none'}
+/* ---------- Messen ---------- */
+function mtext(){var E=eTot(ST.inH,ST.wl,ST.c),Ev=E-ST.off,T=Math.pow(10,-E),h;
+ if(ST.tc)h='<b>Küvette wird gewechselt …</b>';
+ else if(ST.inH==='A'&&!ST.blank)h='<b>Schritt 1:</b> Der Leerwert (Lösungsmittel und Reagenz, ohne Analyt) steckt im Gerät. Drücke <b>Nullabgleich</b>, damit die Anzeige auf 0,000 steht.';
+ else if(ST.inH==='A')h='<b>Schritt 2:</b> Nullabgleich erledigt. Wechsle jetzt zur <b>Probe</b>.';
+ else if(!ST.blank)h='<b>Achtung:</b> Ohne Nullabgleich mit dem Leerwert ist der Messwert verfälscht. Die Anzeige enthält noch die Eigenabsorption von Küvette und Reagenz. Gehe zurück zum Leerwert.';
+ else h='<b>Messwert: E = '+fm(Ev,3)+'</b> (T = '+fm(T*100,1)+' %). Nach Lambert-Beer ist E proportional zur Konzentration. Verändere die Konzentration und beobachte, wie viele Lichtteilchen nach der Küvette noch ankommen.'+(Math.abs(ST.wl-540)>45?' <b>Hinweis:</b> Bei '+ST.wl+' nm absorbiert dieser Farbstoff kaum. Sein Maximum liegt bei 540 nm, dort misst du am empfindlichsten.':'');
+ tx.innerHTML=h}
+function mUI(){ui.innerHTML='<button class="go2 cxb" data-md="x" aria-pressed="false">Erklären</button><button class="go2 cxb" data-md="m" aria-pressed="true">Messen</button><button class="go2 cxb" data-ch="A" aria-pressed="'+(ST.inH==='A')+'">Küvette: Leerwert</button><button class="go2 cxb" data-ch="B" aria-pressed="'+(ST.inH==='B')+'">Küvette: Probe</button><button class="go2 cxb" data-ch="Z">Nullabgleich</button>';
+ var s=$('#v3s');s.hidden=false;s.innerHTML='<div class="chs"><label>Wellenlänge <b id="chwv">'+ST.wl+' nm</b><input id="chw" type="range" min="400" max="700" step="5" value="'+ST.wl+'"></label><label>Konzentration der Probe <b id="chcv">'+ST.c+' %</b><input id="chc" type="range" min="0" max="100" step="5" value="'+ST.c+'"></label></div>';
+ $('#chw').oninput=function(){ST.wl=+this.value;ST.blank=false;ST.off=0;$('#chwv').textContent=ST.wl+' nm';upd()};$('#chc').oninput=function(){ST.c=+this.value;$('#chcv').textContent=ST.c+' %';upd()}}
+function xUI(){var s=$('#v3s');s.hidden=true;s.innerHTML='';ui.innerHTML='<button class="go2 cxb" data-md="x" aria-pressed="true">Erklären</button><button class="go2 cxb" data-md="m" aria-pressed="false">Messen</button><div class="cxs" style="width:100%;font-size:.78rem">Bauteile in Reihenfolge des Lichts</div>'+ORDER.map(function(id){return '<button class="go2 cxb" data-m="'+id+'" aria-pressed="false">'+CHINFO[id][1].replace(' (Monochromator)','').replace(' mit Probe','')+'</button>'}).join('')+'<button class="go2 cxb" data-m="all">Alles</button>'}
+ui.onclick=function(e){var bn=e.target.closest('button');if(!bn)return;
+ if(bn.dataset.qz){if(bn.dataset.qz==='again')qStart();else{QZ.i++;QZ.ans=null;QZ.mark={};qRender();if(QZ.i>=QZ.qs.length)qFinish()}return}
+ if(bn.dataset.md){mode=bn.dataset.md;if(mode==='m'){cur=null;hideCard();mUI();if(hud)hud.style.display='block';view=k3cam(S,.25,1.0,NA?8.2:7.2,.3,1.1,.8);ST.tc||mtext()}else{hideHud();xUI();home()}return}
+ if(bn.dataset.ch){var c=bn.dataset.ch;if(c==='Z'){if(ST.tc)return;if(ST.inH==='B'){tx.innerHTML='<b>Nullabgleich nur mit dem Leerwert!</b> Mit der Probe im Strahl würdest du deren Absorption wegrechnen. Setze zuerst die Küvette mit dem Leerwert ein.';return}ST.off=eTot(ST.inH,ST.wl,ST.c);ST.blank=true;upd();mtext()}else{swap(c);[].forEach.call(ui.querySelectorAll('[data-ch]'),function(x){if(x.dataset.ch!=='Z')x.setAttribute('aria-pressed',String(x.dataset.ch===c))});mtext()}return}
+ if(bn.dataset.m==='all'){home();return}if(bn.dataset.m)pick(bn.dataset.m)};
+/* Antippen direkt im 3D-Bild */
+(function(){var cv=K3.cv,dn=null;if(!cv)return;
+ cv.addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY,t:Date.now()}});
+ cv.addEventListener('pointerup',function(e){if(!dn)return;var d=Math.hypot(e.clientX-dn.x,e.clientY-dn.y),dt=Date.now()-dn.t;dn=null;if(d>7||dt>600||mode==='m'&&!QZ)return;
+  var r=cv.getBoundingClientRect(),ray=S.pick(e.clientX-r.left,e.clientY-r.top),best=null,bd=1e9;
+  parts.forEach(function(p){var a=[p.a[0]-ray.o[0],p.a[1]-ray.o[1]-(p.id==='an'?0:.3),p.a[2]-ray.o[2]],tt=a[0]*ray.d[0]+a[1]*ray.d[1]+a[2]*ray.d[2];if(tt<0)return;var q=[a[0]-ray.d[0]*tt,a[1]-ray.d[1]*tt,a[2]-ray.d[2]*tt],ds=Math.hypot(q[0],q[1],q[2]);if(ds<p.r*.62&&ds<bd){bd=ds;best=p}});
+  if(best)(QZ?qAns:pick)(best.id)})})();
+/* ---------- Quiz ---------- */
+function qStart(){var ids=ORDER.slice(),j,a,b2;for(j=ids.length-1;j>0;j--){a=Math.floor(Math.random()*(j+1));b2=ids[j];ids[j]=ids[a];ids[a]=b2}QZ.qs=ids;QZ.i=0;QZ.ok=0;QZ.ans=null;QZ.mark={};qRender()}
+var QTXT={lq:'Welches Bauteil sendet das weiße Licht aus?',pr:'Wo wird das weiße Licht in seine Spektralfarben zerlegt?',bl:'Welches Bauteil lässt nur eine Wellenlänge zur Küvette durch (I₀)?',ku:'Wo befindet sich die Probe, die einen Teil des Lichts absorbiert?',de:'Welches Bauteil misst die Intensität I des durchgelassenen Lichts?',an:'Wo liest du Transmission oder Extinktion ab?'};
+function qFirst(id){return CHINFO[id][2][0][1]}
+function qRender(){var q=QZ,id,p;if(q.i>=q.qs.length){var good=q.ok>=5;tx.innerHTML='<b>'+q.ok+' von '+q.qs.length+' richtig.</b> '+(good?'Geschafft!':'Ab 5 richtigen Antworten ist die Übung geschafft. Versuch es gern noch einmal.');ui.innerHTML='<button class="go2 cxb" data-qz="again">Nochmal</button>';return}
+ id=q.qs[q.i];if(q.ans===null){tx.innerHTML='<b>Frage '+(q.i+1)+' von '+q.qs.length+':</b> '+QTXT[id]+' '+k3s('Tippe auf den passenden Punkt.');ui.innerHTML=''}
+ else{var ok=q.ans===id;tx.innerHTML='<b>'+(ok?'✓ Richtig: ':'✗ Nicht ganz. Gesucht war: ')+CHINFO[id][1]+'.</b> '+qFirst(id);ui.innerHTML='<button class="go2 cxb" data-qz="next">'+(q.i+1>=q.qs.length?'Ergebnis':'Weiter ▶')+'</button>'}}
+function qAns(id){var q=QZ;if(!q||q.ans!==null||q.i>=q.qs.length)return;var want=q.qs[q.i];q.ans=id;if(id===want){q.ok++;q.mark[id]='ok'}else{q.mark[id]='bad';q.mark[want]='want'}qRender()}
+function qFinish(){if(QZ.ok>=5){try{var K=kcS();K.pts=(K.pts|0)+QZ.ok;K.q3=(K.q3|0)+1;kcSave();kpEv('game');try{sgToast('🔦 Photometer-Quiz geschafft')}catch(e){}try{if(typeof kcRender==='function')kcRender()}catch(e){}}catch(e){}}}
+/* ---------- Umgebung ---------- */
+P.flask(S,root,2.9,-2.2,[.85,.3,.6]);P.beaker(S,root,2.2,-2.7,[.7,.85,.95],.8);P.bottle(S,root,3.4,-1.2,[.55,.32,.1],[.08,.08,.09]);P.bottle(S,root,3.5,-.2,[.8,.3,.5],[.2,.2,.8],[.95,.9,.95],.55);
+(function(){var g=grp({p:[-3.4,0,-.2]});S.add(BX(.7,.14,.5),mk(DK,{p:[0,.07,0]}),g);S.add(KD3.cyl(.09,1.1,20),mk(WH,{p:[0,.14,0]}),g);S.add(KD3.cyl(.13,.3,20),mk(TL,{p:[0,.8,0]}),g);S.add(KD3.cyl(.05,.14,16),mk(DK,{p:[0,1.24,0]}),g)})();
+S.lt.shArea=6.4;
+disp();setLiq();setBeam();
+if(QZ){document.querySelector('#v3 h3').textContent='3D-Quiz: Photometer';ovBuild();qStart();HM[1]=.6;S.cam.pitch=.6}
+else{ovBuild();xUI();home()}
+S.onframe=function(dt){t+=dt;if(view&&view(dt))view=null;stepTc(dt);pkStep(dt);var gs=1+.05*Math.sin(t*9);glow.s=[gs,gs,gs];
+ var pu=.5+.5*Math.sin(t*4);parts.forEach(function(p){var on=cur&&cur===p;p.nodes.forEach(function(n){if(!n.em0)return;n.em=on?[n.em0[0]+.05*pu,n.em0[1]+.08*pu,n.em0[2]+.08*pu]:n.em0})});ovPlace()};
+};
 
 /* Klinische Chemie: Ansicht, Ablauf, Lernen, Üben, Fortschritt (Fach "kc") */
 var KZ={v:'tg',top:'all',ft:'all',c:null,i:0,att:0,hint:false,sd:false,fin:false,res:[],pts:0,card:-1,show:false,last:-1,q:null,qi:0,qok:0,qa:-1,lf:'lp',lq:'',rs:'g',rq:'',ro:{}};
@@ -10105,6 +10507,170 @@ kgHub=function(){var h=kcSeg(),S=kgS(),D=kxDaily(),sr=function(n){return (n|0)+'
  '.kgh{margin:14px 0 8px;font-size:.95rem}.kgcard .kgh:first-child{margin-top:0}.kgg{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (min-width:640px){.kgg{grid-template-columns:repeat(3,1fr)}}.kgt{flex-direction:column;align-items:stretch;gap:6px;min-height:104px;min-width:0;padding:10px}.kgt1{display:flex;justify-content:space-between;align-items:center}.kgt .kgtx b{display:block;font-size:.92rem;line-height:1.2}.kgt .kgtx small{font-size:.78rem;margin-top:2px}';
  document.head.appendChild(s)})();
 try{var _kv=document.getElementById('kcv');if(KDF==='kc'&&_kv&&!_kv.hidden)kcRender()}catch(e){}
+
+/* ===== 3D-Photometer: Zugänge in Klinische Chemie (Lernen und Nachschlagen) ===== */
+(function(){
+var _l=kcLearn;kcLearn=function(){var h=_l.apply(this,arguments);if(KZ.lf==='tech'||KZ.lf==='ref')return h;
+ var S=kcS(),n=S.q3|0,c='<div class="card kzth kz3d"><div class="kzthh"><span class="kzthi" aria-hidden="true">🔦</span><div><h3>Photometer in 3D</h3><div class="kzmeta">'+(n?'Quiz geschafft: '+n+'×':'Neu: antippen, drehen, selbst messen')+'</div></div></div>'+
+ '<p class="kzmk">Baue das Photometer Schritt für Schritt nach: Lichtquelle, Prisma, Blende, Küvette, Detektor. Dann misst du selbst und siehst, wie der Strahl schwächer wird.</p>'+
+ '<div class="kzbt kz2"><button class="go2" data-kcx="c3e">🔭 Erkunden und messen</button><button class="go2" data-kcx="c3q">🎯 Quiz: Bauteile antippen</button></div></div>';
+ var i=h.indexOf('<div class="card kzth">');return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
+var _a=kcAct;kcAct=function(a,b){if(a==='c3e'){open3('chem',null,false);return}if(a==='c3q'){open3('chemq',null,false);return}return _a.apply(this,arguments)};
+var KR=KRG.filter(function(r){return r.id==='photo'})[0];
+if(KR){var _h=KR.h;KR.h=function(){var h=_h.apply(this,arguments);return h+'<div class="kzbt kz2" style="margin-top:8px"><button class="go2 kzfull" data-v3="chem">🔦 Photometer in 3D ansehen und ausprobieren</button></div>'}}
+})();
+(function(){var s=document.createElement('style');s.textContent='#kcv .kzfx{width:100%;box-sizing:border-box;max-width:none}@media (max-width:350px){.kzfx .go2{padding:8px 9px;font-size:.78rem}}';document.head.appendChild(s)})();
+NEWS.push([41,'Neu: 3D-Photometer in Klinische Chemie (Lernen: Erkunden und Quiz, außerdem unter Nachschlagen beim Photometer). Dazu haben alle 3D-Tests im Mikrobiologie-Teil jetzt eine Laborbank mit Gerätschaften.']);
+
+/* Nachschlagen: Krankheitsbilder für alle Bakteriengruppen (wie bei den Enterobakterien) */
+(function(){
+var H=['Keim','Typische Krankheit','Merkmal'],NOTE='<p class="hint">Typische Beispiele zum Einprägen, keine vollständige Liste. Gleiche die Angaben mit deinem Skript ab.</p>';
+function C(t,en,hint,rows,link){return nbC(t,en,hint,nbbTab(H,rows)+NOTE+(link?nbbLink(link):''))}
+var _c=nbbCards;
+nbbCards=function(){var h=_c();
+ h+=C('Kokken: Krankheitsbilder','Cocci: diseases','Staphylokokken, Streptokokken und Enterokokken. Welcher Keim macht typischerweise was?',[
+  ['Staphylococcus aureus','Abszess, Furunkel, Wundinfektion, Knochenentzündung, Endokarditis, Sepsis; durch Toxine Lebensmittelvergiftung, Impetigo, Toxic-Shock-Syndrom','Katalase +, Koagulase +, goldgelbe Kolonien; MRSA ist methicillinresistent'],
+  ['Staphylococcus epidermidis','Infektionen an Katheter, Gelenkprothese und Herzklappe (Biofilm)','Koagulase −, gehört zur Hautflora, oft Verunreinigung in der Blutkultur'],
+  ['Staphylococcus saprophyticus','Harnwegsinfekt bei jungen Frauen','Koagulase −, Novobiocin-resistent'],
+  ['Streptococcus pyogenes (Gruppe A)','Angina, Scharlach, Wundrose (Erysipel), Impetigo; später rheumatisches Fieber und Glomerulonephritis','β-Hämolyse, Bacitracin-empfindlich'],
+  ['Streptococcus agalactiae (Gruppe B)','Neugeborenensepsis und -meningitis','β-Hämolyse, CAMP-Test +, Bacitracin-resistent; Screening in der Schwangerschaft'],
+  ['Streptococcus pneumoniae','Lungenentzündung, Hirnhautentzündung, Mittelohr- und Nasennebenhöhlenentzündung','α-Hämolyse, Optochin-empfindlich, gallelöslich, Kapsel, Diplokokken'],
+  ['Viridans-Streptokokken','Endokarditis (zum Beispiel nach Zahnbehandlung), Karies','α-Hämolyse, Optochin-resistent, Mundflora'],
+  ['Enterococcus faecalis und faecium','Harnwegsinfekt, Endokarditis, Wund- und Bauchinfektionen, Krankenhausinfektionen','Katalase −, wachsen auf Galle-Äskulin-Agar; VRE sind vancomycinresistent']],'dif');
+ h+=C('Grampositive Stäbchen: Krankheitsbilder','Gram-positive rods: diseases','Sporenbildner, Corynebakterien, Listerien, verzweigte Stäbchen und Mykobakterien.',[
+  ['Bacillus anthracis','Milzbrand: Haut-, Lungen- oder Darmform','Sporen, Kapsel, unbeweglich; meldepflichtig, hohe Sicherheitsstufe'],
+  ['Bacillus cereus','Lebensmittelvergiftung: Erbrechen (Reisgerichte) oder Durchfall','aerobe Sporenbildner, beweglich, β-hämolysierend'],
+  ['Clostridium perfringens','Gasbrand (Gasödem), Enteritis','anaerob, Sporen, doppelte Hämolysezone, Gas im Gewebe'],
+  ['Clostridium tetani','Wundstarrkrampf (Tetanus)','Tetanospasmin, endständige Spore (Trommelschlägel); Impfung schützt'],
+  ['Clostridium botulinum','Botulismus mit schlaffen Lähmungen','Botulinumtoxin, oft aus Konserven oder Honig (Säuglinge)'],
+  ['Clostridioides difficile','antibiotikaassoziierte Durchfälle, pseudomembranöse Kolitis','Toxine A und B, nach Antibiotikagabe, Sporen halten sich lange im Krankenhaus'],
+  ['Corynebacterium diphtheriae','Diphtherie mit Belägen im Rachen, Herz- und Nervenschäden','Diphtherietoxin, Löffler-Serum und Tellurit-Agar, Impfung'],
+  ['Listeria monocytogenes','Listeriose: Sepsis und Meningitis bei Neugeborenen, Schwangeren, Abwehrgeschwächten','wächst auch im Kühlschrank, Rohmilch- und Räucherprodukte, beweglich bei 25 °C'],
+  ['Actinomyces israelii','Aktinomykose mit Abszessen und Fisteln (Kiefer, Bauch)','anaerob, verzweigt, Drusen („Schwefelkörner“)'],
+  ['Nocardia asteroides','Lungen- und Hirnabszess bei Abwehrschwäche','aerob, verzweigt, schwach säurefest'],
+  ['Mycobacterium tuberculosis','Tuberkulose, vor allem der Lunge','säurefest (Ziehl-Neelsen), wächst sehr langsam, Spezialnährboden, meldepflichtig']],'egp');
+ h+=C('Gramnegative Nicht-Enterobakterien: Krankheitsbilder','Non-Enterobacteriaceae Gram-negatives: diseases','Kokken, anspruchsvolle Stäbchen, Nonfermenter, gekrümmte Keime und Anaerobier.',[
+  ['Neisseria meningitidis','Hirnhautentzündung, Sepsis mit Einblutungen (Waterhouse-Friderichsen)','Diplokokken, Oxidase +, Maltose +; meldepflichtig'],
+  ['Neisseria gonorrhoeae','Gonorrhö (Tripper), Bindehautentzündung bei Neugeborenen','Diplokokken in Granulozyten, Oxidase +, Maltose −, empfindlich, schnell transportieren'],
+  ['Moraxella catarrhalis','Mittelohr- und Bronchienentzündung, vor allem bei Kindern und COPD','Diplokokken, Oxidase +, β-Laktamase häufig'],
+  ['Haemophilus influenzae','Kehldeckelentzündung, Hirnhautentzündung (Typ b), Mittelohr, Bronchitis','braucht X- und V-Faktor, wächst auf Schokoladenagar, Ammenphänomen'],
+  ['Bordetella pertussis','Keuchhusten','sehr anspruchsvoll, Spezialagar oder PCR, Impfung'],
+  ['Legionella pneumophila','Legionellose (Lungenentzündung), Pontiac-Fieber','Wasserleitungen und Klimaanlagen, Spezialagar (BCYE), Urin-Antigentest'],
+  ['Pseudomonas aeruginosa','Wund- und Verbrennungsinfekt, Beatmungspneumonie, Mukoviszidose, Ohrentzündung','Oxidase +, blaugrünes Pigment, fruchtiger Geruch, Nonfermenter, Feuchtkeim'],
+  ['Acinetobacter baumannii','Krankenhausinfektionen (Pneumonie, Wunde, Katheter)','Oxidase −, oft multiresistent'],
+  ['Stenotrophomonas maltophilia','Infektionen bei Abwehrschwäche, Beatmung, Katheter','natürlich resistent gegen Carbapeneme'],
+  ['Burkholderia pseudomallei','Melioidose (Tropen)','Boden und Wasser in Südostasien, sehr hohe Sicherheitsstufe'],
+  ['Vibrio cholerae','Cholera mit reiswasserartigen Durchfällen','Choleratoxin, kommaförmig, Oxidase +, alkalisches Peptonwasser, TCBS-Agar gelb'],
+  ['Vibrio parahaemolyticus','Durchfall nach Meeresfrüchten','salzliebend, Oxidase +'],
+  ['Campylobacter jejuni','häufigste bakterielle Durchfallerkrankung, später Guillain-Barré möglich','gekrümmt, mikroaerophil, Bebrütung bei 42 °C'],
+  ['Helicobacter pylori','Magenschleimhautentzündung, Magen- und Zwölffingerdarmgeschwür, Magenkrebs-Risiko','Urease +, Atemtest, mikroaerophil'],
+  ['Bacteroides fragilis','Bauchhöhlenabszess, Peritonitis','anaerob, Darmflora, Metronidazol wirkt']],'egn');
+ h+=C('Spirochäten, Zellwandlose und Zellparasiten: Krankheitsbilder','Spirochetes, cell-wall-less bacteria and intracellular parasites: diseases','Diese Keime wachsen nicht auf dem normalen Agar. Der Nachweis läuft oft über Serologie, PCR oder Spezialverfahren.',[
+  ['Treponema pallidum','Syphilis in mehreren Stadien','nicht anzüchtbar, Dunkelfeld und Serologie'],
+  ['Borrelia burgdorferi','Lyme-Borreliose: Wanderröte, später Gelenke und Nerven','Zeckenstich, Serologie'],
+  ['Leptospira interrogans','Leptospirose (Weil-Krankheit) mit Leber-, Nierenbeteiligung','Kontakt mit Urin von Nagern, Dunkelfeld, Serologie'],
+  ['Mycoplasma pneumoniae','atypische Lungenentzündung mit Reizhusten','keine Zellwand, β-Laktame wirken nicht'],
+  ['Ureaplasma urealyticum','Harnwegs- und Genitalinfekte','keine Zellwand, Spezialnährboden'],
+  ['Chlamydia trachomatis','Harnröhren- und Eileiterentzündung, Trachom, Neugeborenen-Bindehautentzündung','obligat intrazellulär, PCR'],
+  ['Chlamydia pneumoniae','Bronchitis, atypische Lungenentzündung','obligat intrazellulär'],
+  ['Chlamydia psittaci','Papageienkrankheit (Ornithose)','Vögel als Quelle, obligat intrazellulär'],
+  ['Rickettsia prowazekii','Fleckfieber','Kleiderlaus, obligat intrazellulär, Serologie'],
+  ['Coxiella burnetii','Q-Fieber','Aerosole von Schafen und Rindern, sehr widerstandsfähig'],
+  ['Bartonella henselae','Katzenkratzkrankheit mit Lymphknotenschwellung','Katzenkratzer oder -biss']],'egs');
+ return h};
+})();
+NEWS.push([42,'Neu im Nachschlagen: Krankheitsbilder für alle Bakteriengruppen, nicht nur für Enterobakterien: Kokken, grampositive Stäbchen, gramnegative Nicht-Enterobakterien sowie Spirochäten, Zellwandlose und Zellparasiten.']);
+
+/* ===== Mikrobiologie: Spielansicht im gleichen Aufbau wie Klinische Chemie (kd-v33) ===== */
+var MLX={exo:{},nt:false,key:''};
+(function(){
+var GI={'Mikroskopie':'🔬','Kultur':'🧫','Schnelltests':'⚡','Biochemie':'🧪','Plättchentests':'🎯'};
+function fixTabs(g){var ct=g.querySelector('.ctabs');if(!ct||ct.dataset.kz)return;ct.dataset.kz='1';ct.classList.add('kzseg');ct.setAttribute('role','group');ct.setAttribute('aria-label','Schritte im Fall');
+ [].forEach.call(ct.querySelectorAll('button'),function(b,i){var bd=b.querySelector('.bd'),bdh=bd?bd.outerHTML:'',tx=b.textContent.replace(bd?bd.textContent:'','').trim(),m=tx.match(/^(\S+)\s+(.*)$/),ic=m?m[1]:'',lb=m?m[2]:tx;
+  b.classList.add('kzchip','kzsg');b.setAttribute('aria-pressed',String(b.classList.contains('on')));b.innerHTML='<span aria-hidden="true">'+ic+'</span>'+lb+bdh})}
+function fixExam(g){var cards=g.querySelectorAll('.card'),ex=null;[].forEach.call(cards,function(c){var h=c.querySelector('h3');if(h&&/Untersuchung wählen/.test(h.textContent)&&c.querySelector('.grid'))ex=c});if(!ex||ex.dataset.kz)return;ex.dataset.kz='1';ex.classList.add('mlx');
+ var kids=[].slice.call(ex.children),first=true,i,gh,grid,name,done,tot,d,ic,open;
+ for(i=0;i<kids.length;i++){gh=kids[i];if(!gh.classList||!gh.classList.contains('gh'))continue;grid=kids[i+1];if(!grid||!grid.classList.contains('grid'))continue;
+  name=gh.textContent.trim();tot=grid.querySelectorAll('.t').length;done=[].filter.call(grid.querySelectorAll('.t'),function(b){return /^✓/.test(b.textContent.trim())}).length;
+  open=MLX.exo[name]!==undefined?MLX.exo[name]:(first||done>0);first=false;ic=GI[name]||'🧪';
+  d=document.createElement('details');d.className='exg';d.dataset.gn=name;if(open)d.open=true;
+  d.innerHTML='<summary><span class="exi" aria-hidden="true">'+ic+'</span><span class="exn">'+name+'</span><span class="exc">'+done+' von '+tot+'</span></summary>';
+  ex.insertBefore(d,gh);d.appendChild(grid);ex.removeChild(gh);
+  d.addEventListener('toggle',function(e){MLX.exo[e.target.dataset.gn]=e.target.open})}}
+function fixNote(g){var n=g.querySelector('.card.nt');if(!n||n.dataset.kz)return;n.dataset.kz='1';var lab=n.querySelector('label'),ta=n.querySelector('textarea'),has=ta&&ta.value.trim().length>0;
+ var d=document.createElement('details');d.className='exg ntd';if(has||MLX.nt)d.open=true;d.innerHTML='<summary><span class="exi" aria-hidden="true">📝</span><span class="exn">Meine Notiz zu diesem Fall</span><span class="exc">'+(has?'✓':'')+'</span></summary>';
+ while(n.firstChild){if(n.firstChild===lab){n.removeChild(lab);continue}d.appendChild(n.firstChild)}n.appendChild(d);d.addEventListener('toggle',function(e){MLX.nt=e.target.open})}
+function fixKx(g){var b=g.querySelector('#kxh .kxb');if(!b||b.dataset.kz)return;var t=b.textContent.trim();if(/^Hängst du fest\? Keimi hilft in Stufen, ohne die Lösung zu verraten\.$/.test(t)){b.dataset.kz='1';b.innerHTML='<b>Hängst du fest?</b><br><small class="mu">Keimi hilft in Stufen.</small>'}}
+var _d=draw;draw=function(){_d.apply(this,arguments);try{var g=document.getElementById('game');if(!g)return;fixTabs(g);fixExam(g);fixNote(g);fixKx(g)}catch(e){}};
+var s=document.createElement('style');s.textContent=
+ /* Schritte wie die Üben-Leiste in der Klinischen Chemie */
+ '#game .ctabs.kzseg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-bottom:0;padding:6px 0 8px;margin:0 0 8px;background:var(--bg)}#game .ctabs.kzseg button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--bd);border-radius:14px;min-height:56px;padding:6px 1px;font-size:.7rem;font-weight:700;line-height:1.1;white-space:nowrap;min-width:0;position:relative;background:var(--card);color:var(--mu)}#game .ctabs.kzseg button span[aria-hidden]{font-size:1.25rem;line-height:1}#game .ctabs.kzseg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}:root[data-theme="dark"] #game .ctabs.kzseg button.on{color:#04121c}#game .ctabs.kzseg .bd{position:absolute;top:3px;right:5px;font-size:.62rem;min-width:16px;height:16px;line-height:16px;border-radius:8px;padding:0 4px;background:var(--ac);color:#fff}#game .ctabs.kzseg .on .bd{background:#fff;color:var(--ac)}'+
+ /* Kopf als eine Karte */
+ '#game .hdr2{background:var(--card);border:1px solid var(--bd);border-bottom:0;border-radius:14px 14px 0 0;padding:10px 14px 4px;margin:2px 0 0}#game .hdr2+.rkl{background:var(--card);border:1px solid var(--bd);border-top:0;border-radius:0 0 14px 14px;padding:2px 14px 10px;margin:0 0 8px}'+
+ '#game .kxh{align-items:center;border-radius:14px;margin:6px 0 8px}#game .kxh .kxb{flex:1;min-width:0;line-height:1.25}'+
+ /* Mögliche Keime */
+ '#game .plc{padding:6px 12px 10px;border-radius:14px}#game .plc .gtrow{margin:4px 0 0}#game .plc .gtrow .go2{width:100%;min-height:42px;background:var(--card);color:var(--ac);border:1.5px solid var(--ac);font-weight:700}'+
+ /* Akte: ruhige Karte statt Papier-Ordner */
+ '#game .f2{--tx:inherit;--mu:inherit;--bd:inherit;--card:inherit;--ac:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:none;margin:0 0 10px;padding:10px 0 12px}#game .f2tabs{position:static;display:flex;gap:6px;padding:0 10px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}#game .f2tabs::-webkit-scrollbar{display:none}#game .f2tabs button{flex:1 0 auto;background:var(--card);border:1.5px solid var(--bd);border-radius:99px;padding:8px 12px;min-height:38px;font-size:.8rem;color:var(--tx);font-weight:600;margin:0}#game .f2tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;padding-bottom:8px}:root[data-theme="dark"] #game .f2tabs button.on{color:#04121c}#game .f2 .hint,#game .f2hint,#game .f2 .ft .vr,#game .f2 .ft td:first-child{color:var(--mu)}#game .f2chip{background:var(--bg);color:var(--tx);border-color:var(--bd)}#game .f2 .go2{background:var(--card);color:var(--ac);border:1.5px solid var(--ac)}@media (max-width:350px){#game .kxh .kxb small{display:none}#game .kxh .go2 small{display:none}}#game .f2st{top:2px;right:20px}#game .go2.nx{width:100%;box-sizing:border-box}#game .f2sh{background:transparent;border:0;margin:0;padding:6px 14px 0}#game .f2c0 .f2sh{margin:0}'+
+ /* Untersuchungen als Gruppen */
+ '#game .mlx h3{margin:0 0 8px}#game details.exg{border:1px solid var(--bd);border-radius:12px;margin:0 0 8px;background:var(--card);overflow:hidden}#game details.exg>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;cursor:pointer;list-style:none;font-weight:700}#game details.exg>summary::-webkit-details-marker{display:none}#game details.exg>summary::after{content:"▸";margin-left:6px;color:var(--mu)}#game details.exg[open]>summary::after{content:"▾"}#game details.exg .exi{font-size:1.3rem;flex:none}#game details.exg .exn{flex:1}#game details.exg .exc{font-size:.78rem;color:var(--mu);font-weight:600}#game details.exg>.grid{padding:2px 10px 10px}#game details.exg .t{min-height:54px;border-radius:12px;font-weight:600;display:flex;align-items:center}#game details.exg .t:disabled{opacity:.75}#game details.ntd{padding:0}#game details.ntd textarea,#game details.ntd p{margin-left:12px;margin-right:12px;width:calc(100% - 24px);box-sizing:border-box}#game details.ntd p:last-child{margin-bottom:10px}#game .card.nt{padding:0;border:0;background:none;box-shadow:none}'+
+ /* Diagnose: zwei Spalten */
+ '#game .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#game .opts .o{min-height:48px;border-radius:12px;font-size:.84rem;text-align:left;overflow-wrap:anywhere}@media (max-width:340px){#game .opts{grid-template-columns:1fr}}'+
+ '#game .lbk{border-radius:14px}';
+document.head.appendChild(s);
+try{draw()}catch(e){}
+})();
+NEWS.push([43,'Neu: Das Spiel in der Mikrobiologie ist aufgeräumt und sieht aus wie die Klinische Chemie. Schritte (Akte, Test, Befund, Diagnose) als Leiste, Untersuchungen in aufklappbaren Gruppen, Akte als ruhige Karte und die Notiz einklappbar.']);
+
+/* ===== Mikrobiologie: Fallauswahl beim Öffnen (wie Klinische Chemie) + Fehler-Wiederholung (kd-v35) ===== */
+var MS={start:true,boot:false,rep:false,done:false,dirty:false,key:'',E:null,msg:''};
+function msKey(){return 'kd-err'+(typeof PSF==='string'?PSF:'')}
+/* Fehlerliste: Keim -> {s: noch so oft richtig lösen, c: wie oft falsch, t: Zeit} */
+function msErr(){var k=msKey();if(MS.key!==k||!MS.E){var o={};MS.key=k;try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){o={}}
+ Object.keys(o).forEach(function(n){if(!B.some(function(b){return b.n===n})||!o[n]||!(o[n].s>0))delete o[n]});MS.E=o}return MS.E}
+function msSave(){try{localStorage.setItem(msKey(),JSON.stringify(MS.E||{}))}catch(e){}}
+function msList(){var E=msErr();return B.filter(function(b){return E[b.n]})}
+(function(){var _r=rec;rec=function(n,ok){_r.apply(this,arguments);try{var E=msErr(),o=E[n];
+ if(!ok)E[n]={s:2,c:((o&&o.c)||0)+1,t:Date.now()};else if(o){o.s--;if(o.s<=0)delete E[n]}
+ msSave();if(MS.rep&&!msList().length){MS.rep=false;MS.done=true}}catch(e){}}})();
+/* Fehlerrunde: Fälle nur aus den noch offenen Keimen */
+(function(){var _w=wpick;wpick=function(){if(MS.rep){var L=msList();if(L.length)return L[Math.floor(Math.random()*L.length)];MS.rep=false}return _w()}})();
+(function(){var _p=pick;pick=function(){var first=!MS.boot;MS.boot=true;if(!first)MS.start=false;MS.done=false;MS.dirty=false;MS.msg='';return _p.apply(this,arguments)}})();
+function msSame(p){var s=plGet(),L=p[2]().map(function(b){return b.n}).sort().join('|');return s?s.slice().sort().join('|')===L:L===B.map(function(b){return b.n}).sort().join('|')}
+function msStart(){var hit=0,s=plGet(),cnt=s?s.length:B.length,E=msErr(),el=msList(),S=0,ok=0,bad=0,h;
+ B.forEach(function(b){var o=SS[b.n]||{};S+=o.sv||0;ok+=o.ok||0;bad+=o.bad||0});
+ h='<div class="card kzhome mshome"><div class="kzhero"><img alt="" width="84" height="84" src="'+fchUri('mi')+'"><div><h3>Keimi hat einen Fall für dich</h3><p class="hint">Du bekommst eine Patientin oder einen Patienten mit Beschwerden, wählst die Untersuchungen und bestimmst den Erreger.</p></div></div>'
+ +'<div class="kzchips" role="group" aria-label="Thema">'+PLP.map(function(p){var on=!hit&&msSame(p);if(on)hit=1;return '<button class="kzchip'+(on?' on':'')+'" data-ms="pre" data-k="'+p[0]+'" aria-pressed="'+on+'">'+p[1]+'</button>'}).join('')+'</div>'
+ +'<p class="hint mscn">Mögliche Keime: <b>'+cnt+' von '+B.length+'</b> · <button class="msl" data-ms="pick">einzelne Keime wählen</button></p>'
+ +(MS.msg?'<p class="msg no">'+MS.msg+'</p>':'')
+ +'<button class="go kzlos" data-ms="go">▶ Fall starten</button><p class="hint kztd">'+kcToday()+'</p></div>';
+ if(el.length){h+='<div class="card msrep"><h3>🔁 Fehler wiederholen</h3><p class="hint">Diese Keime hast du falsch bestimmt. Löse jeden zweimal richtig, dann ist er geschafft.</p><div class="msq">'
+  +el.map(function(b){var o=E[b.n];return '<span class="msc2"><i>'+esc(b.n)+'</i> <b>'+(o.s)+'×</b></span>'}).join('')+'</div><button class="go2 kzlos" data-ms="rep">🔁 Fehlerrunde starten ('+el.length+' '+(el.length===1?'Keim':'Keime')+')</button></div>'}
+ else if(MS.done||bad)h+='<div class="card msrep"><h3>🔁 Fehler wiederholen</h3><p class="hint">'+(MS.done?'🎉 Alle Fehler aufgearbeitet. ':'')+'Wenn du einen Keim falsch bestimmst, merkt sich Keimi ihn hier und bringt ihn in einer Fehlerrunde zurück.</p></div>';
+ if(S||bad)h+='<div class="card"><h3>📊 Dein Stand in Mikrobiologie</h3><p class="hint">'+S+(S===1?' Fall':' Fälle')+' gelöst · '+(S?Math.round(100*ok/S):0)+' % beim ersten Versuch richtig</p></div>';
+ return h}
+function msBar(){var g=document.getElementById('game');if(!g||g.querySelector('.msbar'))return;var n=msList().length,
+ h='<div class="msbar"><button class="msb" data-ms="back">🎯 Fallauswahl</button>'+(MS.rep?'<span class="mxr">🔁 Fehlerrunde · noch '+n+' offen</span><button class="msb" data-ms="endrep">beenden</button>':MS.done?'<span class="mxr">🎉 Alle Fehler aufgearbeitet!</span>':'')+'</div>';
+ g.insertAdjacentHTML('afterbegin',h)}
+(function(){var _d=draw;draw=function(){
+ if(MS.start&&st.cur&&st.done.length>0&&!st.solved)MS.start=false;
+ if(MS.start){var g=document.getElementById('game');if(g){g.innerHTML=msStart();return}}
+ var r=_d.apply(this,arguments);try{msBar()}catch(e){}return r}})();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ms]');if(!b)return;var a=b.getAttribute('data-ms');
+ if(a==='go'){MS.start=false;MS.msg='';if(MS.dirty||!st.cur||st.solved)pick();else draw();window.scrollTo(0,0)}
+ else if(a==='pre'){var p=PLP.filter(function(x){return x[0]===b.getAttribute('data-k')})[0];if(!p)return;var L=p[2]().map(function(x){return x.n});
+  if(L.length<2){MS.msg='In dieser Auswahl gibt es noch zu wenige Keime.'}else{plSet(L.length>=B.length?null:L);MS.msg='';MS.dirty=true}MS.rep=false;draw()}
+ else if(a==='pick'){MS.rep=false;PLO.open=1;pick();window.scrollTo(0,0)}
+ else if(a==='rep'){if(!msList().length)return;MS.rep=true;pick();window.scrollTo(0,0)}
+ else if(a==='back'){MS.start=true;MS.rep=false;draw();window.scrollTo(0,0)}
+ else if(a==='endrep'){MS.rep=false;draw()}});
+(function(){var s=document.createElement('style');s.textContent=
+ '#game .mshome .kzchips{margin:10px 0 6px}#game .mshome .kzchip{flex:0 1 auto}#game .mshome .kzchip.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}'
+ +'#game .mscn{margin:6px 0 0}#game .msl{background:none;border:0;padding:0;color:var(--ac);font:inherit;text-decoration:underline;cursor:pointer;min-height:32px}'
+ +'#game .msrep h3{margin:0 0 4px}#game .msq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#game .msc2{display:inline-flex;gap:5px;align-items:center;padding:4px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--ac2);font-size:.85rem}'
+ +'#game .msbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}#game .msb{border:1px solid var(--bd);background:var(--card);color:var(--ac);border-radius:99px;min-height:36px;padding:4px 12px;font-size:.8rem;font-weight:700;font-family:inherit;cursor:pointer}#game .mxr{font-size:.82rem;color:var(--mu);flex:1;min-width:0}';
+ document.head.appendChild(s)})();
+NEWS.push([44,'Neu: Beim Öffnen von Spiel wählst du zuerst dein Thema und startest den Fall, wie in der Klinischen Chemie. Falsch bestimmte Keime merkt sich Keimi und bringt sie in einer Fehlerrunde zurück, bis du sie zweimal richtig löst.']);
 
 learn();pick();
 </script>
