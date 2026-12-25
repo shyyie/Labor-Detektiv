@@ -7527,7 +7527,7 @@ function kaSv(a,val){var o={dim:a.dim};if(a.dim==='cm'){o.v=val*1e-3;o.u='mmol/L
 function kaCrit(a,v){if(!a.cr)return false;return (a.cr[0]!=null&&v<a.cr[0])||(a.cr[1]!=null&&v>a.cr[1])}
 function kaSt(){var k=KASK()+'x';return k}
 function KASK(){return 'kd-ca'+(typeof PSF==='string'?PSF:'')}
-function kaSet(){var k=KASK();if(KA.set&&KA.setK===k)return KA.set;var s=null;try{s=JSON.parse(localStorage.getItem(k))}catch(e){}if(!s||typeof s!=='object')s={};KA.setK=k;KA.set={dev:!!s.dev,m:s.m==='cobas'||s.m==='man'?s.m:'ask',l:s.l==='f'||s.l==='p'?s.l:'e',t:s.t==='self'?'self':'vor',pa:!!s.pa,mel:!!s.mel};return KA.set}
+function kaSet(){var k=KASK();if(KA.set&&KA.setK===k)return KA.set;var s=null;try{s=JSON.parse(localStorage.getItem(k))}catch(e){}if(!s||typeof s!=='object')s={};KA.setK=k;KA.set={dev:!!s.dev,m:s.m==='cobas'||s.m==='man'?s.m:'ask',l:s.l==='f'||s.l==='p'?s.l:'e',t:s.t==='self'?'self':'vor',pa:!!s.pa,mel:!!s.mel,fa:s.fa==='v'?'v':''};return KA.set}
 function kaSetSave(){try{localStorage.setItem(KASK(),JSON.stringify(KA.set))}catch(e){}}
 function kaStat(){var S=kcS();if(!S.ca||typeof S.ca!=='object')S.ca={};['n','pt','st','dev','man','cob'].forEach(function(x){S.ca[x]=+S.ca[x]||0});return S.ca}
 /* ---------- Szenarien ---------- */
@@ -7741,13 +7741,13 @@ function kaFinish(){var o=KA.o,R=o.T.req,O=o.T.opt,hit=0,extra=0,miss=[],ex=[];
  R.forEach(function(k){if(o.sel[k])hit++;else miss.push(kaA(k).n)});
  Object.keys(o.sel).forEach(function(k){if(o.sel[k]&&R.indexOf(k)<0&&O.indexOf(k)<0){extra++;ex.push(kaA(k).n)}});
  if(!o.pre){KA.sc.sel=Math.max(0,Math.round(20*hit/R.length-3*extra));KA.mx.sel=20}o.miss=o.pre?[]:miss;o.ex=o.pre?[]:ex;
- var core=0,mx=0;['sel','pa','probe','rack','mess','bef','mel'].forEach(function(k){if(KA.mx[k]){core+=KA.sc[k]||0;mx+=KA.mx[k]}});var pc=mx?core/mx:0;
+ var core=0,mx=0;['sel','pa','probe','rack','mess','bef','fall','mel'].forEach(function(k){if(KA.mx[k]){core+=KA.sc[k]||0;mx+=KA.mx[k]}});var pc=mx?core/mx:0;
  o.core=core;o.max=mx;o.bonus=(KA.sc.dev||0)+(KA.sc.reag||0);o.stars=pc>=.85?3:pc>=.55?2:1;
  var S=kaStat();S.n++;S.pt+=core+o.bonus;S.st+=o.stars;if(o.meth==='man')S.man++;else S.cob++;if(KA.mx.dev)S.dev++;kcSave();try{stTick()}catch(e){}}
 function kaStart(){var o=kaNew(),s=kaSet();KA.o=o;if(s.t!=='self'){o.pre=true;o.sel={};o.T.req.concat(o.T.opt).slice(0,Math.max(o.T.req.length,3)).forEach(function(k){o.sel[k]=true})}KA.sc={};KA.mx={};KA.run=null;KA.rb=null;KA.ph='akte'}
 /* ---------- Anzeige ---------- */
 function kaSteps(){var o='';return o}
-function kaStepper(){var ph=KA.ph,i={akte:0,sel:1,pa:2,probe:2,meth:3,gear:4,rack:4,reag:4,dev:4,mess:4,pm:4,bef:5,mel:5,end:5}[ph],L=['Akte','Auftrag','Probe','Methode','Messen','Befund'],h='<ol class="kaS" aria-label="Ablauf">';
+function kaStepper(){var ph=KA.ph,i={akte:0,sel:1,pa:2,probe:2,meth:3,gear:4,rack:4,reag:4,dev:4,mess:4,pm:4,bef:5,fall:5,mel:5,end:5}[ph],L=['Akte','Auftrag','Probe','Methode','Messen','Befund'],h='<ol class="kaS" aria-label="Ablauf">';
  L.forEach(function(t,k){var d=k<i||ph==='end',n=k===i&&ph!=='end';h+='<li class="'+(d?'d':'')+(n?' n':'')+'"'+(n?' aria-current="step"':'')+'><span>'+(d?'✓':(k+1))+'</span>'+t+'</li>'});
  return h+'</ol>'}
 function kaTop(t){return '<div class="kaTt"><h2>'+esc(t)+'</h2><button class="kaX" data-kcx="ca:abort">Abbrechen</button></div>'}
@@ -7801,7 +7801,7 @@ function kaMessCtx(){var o=KA.o,h='';
  return h}
 function kaRestTbl(rest){var o=KA.o,h='<div class="kzsc"><table class="kzt kzft kaRes"><tr><th>Test</th><th>Ergebnis</th><th>Referenz</th><th></th></tr>';rest.forEach(function(a){var v=o.fv&&o.fv[a.i]!=null?o.fv[a.i]:o.MV[a.i],fl=kaFl(a,v,o.sx);h+='<tr><td><b>'+a.n+'</b></td><td>'+kaF(a,v)+' <small>'+a.u+'</small></td><td>'+kaRt(a,o.sx)+'</td><td>'+(fl?'<span class="kaFl '+(fl==='hoch'?'fhi':'flo')+'">'+fl+'</span>':'')+'</td></tr>'});return h+'</table></div>'}
 function kaEndV(){var o=KA.o,T=o.T,st=o.stars,h='<div class="card kzfin"><h3>Befund freigegeben ✓</h3><div class="kzstars" aria-label="'+st+' von 3 Sternen">'+'⭐'.repeat(st)+'<span style="opacity:.25">'+'⭐'.repeat(3-st)+'</span></div><p><b>'+o.core+' von '+o.max+' Punkten</b>'+(o.bonus?' · +'+o.bonus+' Bonus (Gerätebetrieb)':'')+'</p>';
- h+='<div class="kaSm">'+[['Untersuchungen gewählt',KA.sc.sel,KA.mx.sel],['Präanalytik (Option)',KA.sc.pa,KA.mx.pa],['Probe geprüft',KA.sc.probe,KA.mx.probe],['Rack bestückt',KA.sc.rack,KA.mx.rack],['Messung',KA.sc.mess,KA.mx.mess],['Befund',KA.sc.bef,KA.mx.bef],['Kritischen Wert melden (Option)',KA.sc.mel,KA.mx.mel]].filter(function(r){return r[2]}).map(function(r){return '<div><span>'+r[0]+'</span><b>'+r[1]+' von '+r[2]+'</b></div>'}).join('')+[['Reagenz gewechselt (Bonus)',KA.sc.reag,KA.mx.reag],['Gerätebetrieb (Bonus)',KA.sc.dev,KA.mx.dev]].filter(function(r){return r[2]}).map(function(r){return '<div><span>'+r[0]+'</span><b>'+(r[1]||0)+' von '+r[2]+'</b></div>'}).join('')+'</div>';
+ h+='<div class="kaSm">'+[['Untersuchungen gewählt',KA.sc.sel,KA.mx.sel],['Präanalytik (Option)',KA.sc.pa,KA.mx.pa],['Probe geprüft',KA.sc.probe,KA.mx.probe],['Rack bestückt',KA.sc.rack,KA.mx.rack],['Messung',KA.sc.mess,KA.mx.mess],['Befund',KA.sc.bef,KA.mx.bef],['Befund-Deutung (Vollakte)',KA.sc.fall,KA.mx.fall],['Kritischen Wert melden (Option)',KA.sc.mel,KA.mx.mel]].filter(function(r){return r[2]}).map(function(r){return '<div><span>'+r[0]+'</span><b>'+r[1]+' von '+r[2]+'</b></div>'}).join('')+[['Reagenz gewechselt (Bonus)',KA.sc.reag,KA.mx.reag],['Gerätebetrieb (Bonus)',KA.sc.dev,KA.mx.dev]].filter(function(r){return r[2]}).map(function(r){return '<div><span>'+r[0]+'</span><b>'+(r[1]||0)+' von '+r[2]+'</b></div>'}).join('')+'</div>';
  var tr=[];if(o.miss.length)tr.push('Gebraucht hättest du zusätzlich: '+o.miss.join(', ')+'.');if(o.ex.length)tr.push('Nicht nötig waren: '+o.ex.join(', ')+'.');if(!tr.length&&!o.pre)tr.push('Deine Auswahl der Untersuchungen passte genau.');
  h+='<p class="kzmk kaAus">'+esc(tr.join(' '))+'</p><p class="kzmk"><b>Merksatz:</b> '+esc(T.merk)+'</p><button class="go kzlos" data-kcx="ca:go">Nächster Auftrag</button><button class="go2 kzsec kaSec" data-kcx="fall">Zu den Übungsfällen</button></div>';return h}
 function kaViewIn(){var ph=KA.ph,o=KA.o,h='';
@@ -10912,6 +10912,81 @@ KRL.push({id:'sed',i:'🔬',t:'Urinsediment: Elemente und warum sie vorkommen',h
  rClin('Das Sediment wird frisch beurteilt. Steht die Probe lange, lösen sich Zylinder und Erythrozyten auf und Bakterien vermehren sich. Menstruationsblut oder Scheidensekret verfälschen den Befund.')+klBtn('sed','Dazu üben: Urinsediment')}});
 (function(){var s=document.createElement('style');s.textContent='.klsv{display:block;width:100%;max-width:320px;margin:0 auto}.klfg{margin:6px 0 10px}.kzmt .klsv{max-width:240px;margin:6px auto 2px}';document.head.appendChild(s)})();
 NEWS.push([47,'Neu in Klinische Chemie: Urinsediment! Unter Üben → Spiele erkennst du Erythrozyten, Zylinder, Kristalle, Bakterien und Hefen auf gezeichneten Mikroskopbildern. Nach jeder Frage steht dabei, wie das Element aussieht, warum es im Urin vorkommt und was es bedeutet. Alles gibt es auch im Nachschlagen unter „Laborpraxis“.']);
+
+/* a87: KC-Vollakte (Option im Laborauftrag): erweiterte Akte + Befund-Deutung nach dem Befund */
+var KFA={
+ dka:{doc:'Dr. Lindner',fr:'Ist die Stoffwechsellage entgleist? Wie steht es um Elektrolyte und Nieren?',vb:{k:'glc',v:[140,230],l:'Hausarzt, vor zwei Wochen'},
+  nf:'Blutgasanalyse und Ketonkörper nachfordern, um eine Ketoazidose zu prüfen',
+  ko:'Glucose stark erhöht, das Natrium ist durch die Hyperglykämie scheinbar erniedrigt. Nierenwerte erhöht. Ketonkörper und Blutgase empfohlen.'},
+ nie:{doc:'Dr. Hartmann',fr:'Wie stark ist die Nierenfunktion eingeschränkt? Gibt es eine Gefahr durch das Kalium?',vb:{k:'krea',v:[.9,1.4],l:'Hausarzt, vor drei Monaten'},
+  nf:'Kreatinin und Kalium kurzfristig kontrollieren und einen Urinstatus nachfordern',
+  ko:'Kreatinin und Harnstoff deutlich erhöht, Kalium im oberen Bereich oder erhöht. Verlaufskontrolle in kurzem Abstand empfohlen.'},
+ acs:{doc:'Dr. Weber',fr:'Gibt es Hinweise auf einen Herzmuskelschaden?',vb:{k:'tn',v:[3,9],l:'erste Abnahme, vor drei Stunden'},
+  nf:'Troponin nach ein bis drei Stunden erneut messen, um den Verlauf zu beurteilen',
+  ko:'Troponin deutlich erhöht, damit liegt ein Herzmuskelschaden nahe. Beurteilung nur zusammen mit Klinik, EKG und Verlaufswert.'},
+ hep:{doc:'Dr. Krause',fr:'Liegt eine akute Schädigung der Leber vor?',vb:{k:'alat',v:[25,70],l:'Hausarzt, vor drei Monaten'},
+  nf:'Weitere Leberdiagnostik nachfordern, zum Beispiel Quick/INR und eine Hepatitis-Serologie',
+  ko:'ALAT und ASAT stark erhöht, ALAT höher als ASAT, Bilirubin erhöht. Das Bild passt zu einer akuten Leberzellschädigung. Gerinnung empfohlen.'},
+ inf:{doc:'Dr. Sommer',fr:'Gibt es Zeichen einer schweren Entzündung? Ist die Niere betroffen?',vb:{k:'crp',v:[3,10],l:'Hausarzt, vor zwei Wochen'},
+  nf:'Procalcitonin und Laktat nachfordern und Blutkulturen veranlassen',
+  ko:'CRP stark erhöht, das spricht für eine ausgeprägte Entzündung. Nierenwerte im Blick behalten. Procalcitonin und Laktat sinnvoll.'},
+ hyk:{doc:'Dr. Schäfer',fr:'Erklärt ein Elektrolytmangel die Muskelschwäche und das Herzstolpern?',vb:{k:'k',v:[3.6,4.3],l:'Hausarzt, vor vier Wochen'},
+  nf:'Magnesium nachfordern und das Kalium nach dem Ausgleich kontrollieren',
+  ko:'Kalium erniedrigt, auch das Natrium ist tief. Bei Herzrhythmusstörungen sofort melden. Magnesium und Kontrolle nach Ausgleich empfohlen.'},
+ hae:{doc:'Dr. Brandt',fr:'Sind die Elektrolyte bei der Blutdruckkontrolle in Ordnung?',vb:{k:'k',v:[3.9,4.5],l:'Hausarzt, vor sechs Wochen'},
+  nf:function(o){return (kaHg(o)&&!o.ns)?'Neue Probe anfordern und das Kalium erneut messen':'Keine weitere Untersuchung nötig, der Befund ist unauffällig'},
+  ko:function(o){return (kaHg(o)&&!o.ns)?'Kalium erhöht bei hämolytischer Probe, daher nicht verwertbar. Bitte neue Probe einsenden.':'Alle gemessenen Werte liegen im Referenzbereich. Kein Hinweis auf eine Elektrolytstörung.'}},
+ hyc:{doc:'Dr. Albrecht',fr:'Erklärt ein erhöhtes Calcium die Beschwerden? Ist die Niere betroffen?',vb:{k:'ca',v:[2.25,2.5],l:'Onkologie, vor drei Monaten'},
+  nf:'Albumin und Parathormon nachfordern, um das Calcium richtig einzuordnen',
+  ko:'Calcium deutlich erhöht, Nierenwerte erhöht. Bei Werten ab etwa 3,5 mmol/L sofort melden. Albumin und Parathormon empfohlen.'}};
+var KFW=['Keine weitere Untersuchung nötig, der Befund wird nur abgelegt','Cholesterin und Triglyceride nachfordern','Den Patienten zur Routinekontrolle in vier Wochen einbestellen','Eine Urinkultur nachfordern','Die Messung ohne Rückfrage wiederholen und den ersten Wert löschen'];
+function kfaTxt(v,o){return typeof v==='function'?v(o):v}
+function kfaVb(o){var c=KFA[o.T.id];if(!c||!c.vb)return null;var a=kaA(c.vb.k);if(!a)return null;return {a:a,v:kRo(kR(c.vb.v[0],c.vb.v[1]),a.d),l:c.vb.l}}
+/* Start: Option wählen */
+(function(){
+ var _ks=kaStart;kaStart=function(){_ks.apply(this,arguments);var s=kaSet();if(KA.o){var o=KA.o;o.xfa=s.fa==='v';o.faDone=false;o.vb=o.xfa?kfaVb(o):null}};
+ var _sv=kaStartV;kaStartV=function(){var h=_sv.apply(this,arguments),s=kaSet(),on=s.fa==='v';
+  var blk='<div class="kaL">Ablauf</div><div class="kzchips" role="group" aria-label="Ablauf">'+[['0','Wie bisher'],['v','Vollakte']].map(function(x){var sel=x[0]==='v'?on:!on;return '<button class="kzchip'+(sel?' on':'')+'" aria-pressed="'+sel+'" data-kcx="ca:s:fa:'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="hint">'+(on?'Vollakte: Die Akte hat mehr Angaben (Anforderer, Fragestellung, Vorbefund). Nach dem Befund kommt die Deutung mit Vorbefund-Vergleich, auffälligen Werten, nächstem Schritt und Befundkommentar. Alles andere bleibt gleich.':'Wie bisher: Der Ablauf bleibt genau so, wie du ihn kennst.')+'</p>';
+  var k='<div class="kaL">Untersuchungen</div>',i=h.indexOf(k);return i<0?h:h.slice(0,i)+blk+h.slice(i)};
+ var _kd=kaDo;kaDo=function(a,b){var p=String(a).split(':');if(p[0]==='s'&&p[1]==='fa'){var s=kaSet();s.fa=p[2]==='v'?'v':'';kaSetSave();kcRender();return}return _kd.apply(this,arguments)};
+ var _ka=kaAkteV;kaAkteV=function(){var h=_ka.apply(this,arguments),o=KA.o;if(!o||!o.xfa)return h;var c=KFA[o.T.id]||{},tm=['07:40','08:15','09:05','10:30','11:20','13:45','15:10'][(o.age+o.nm.length)%7];
+  var x='<div class="card kaAk kfaX"><h3>Vollakte: Zusatzangaben</h3><dl class="kaDl">';
+  [['Anforderer',(c.doc||'Dr. Meier')+', '+o.T.st],['Fragestellung',c.fr||o.T.vd],['Entnahme','heute, '+tm+' Uhr, '+(o.T.mat==='Serum'?'Serum':'Plasma')]].forEach(function(r){x+='<div><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>'});
+  if(o.vb)x+='<div><dt>Vorbefund</dt><dd>'+esc(o.vb.a.n+' '+kaF(o.vb.a,o.vb.v)+' '+o.vb.a.u+' ('+o.vb.l+')')+'</dd></div>';
+  x+='</dl></div>';var k='<div class="kaKo">',i=h.indexOf(k);return i<0?h+x:h.slice(0,i)+x+h.slice(i)};
+ /* Befund-Deutung nach dem Befund */
+ var _af=kaAfter;kaAfter=function(cat){var o=KA.o;
+  if(cat==='bef'&&o&&o.xfa&&!o.faDone){KA.ph='fall';kfaRun();kcRender();window.scrollTo(0,0);return}
+  if(cat==='fall'){o.faDone=true;return _af.call(this,'bef')}
+  return _af.apply(this,arguments)};
+ var _kv=kaViewIn;kaViewIn=function(){var ph=KA.ph,o=KA.o;
+  if(ph==='fall'&&o)return kaStepper()+kaTop('Befund-Deutung')+'<span class="kaBd b">Option: Vollakte</span><div class="card"><h3 class="kaH3">'+esc(o.nm)+', '+o.age+' Jahre</h3>'+kaResTbl(true)+'</div>'+(o.vb&&o.sel[o.vb.a.i]?'<div class="card kfaV"><b>Vorbefund</b><br>'+esc(o.vb.a.n+': '+kaF(o.vb.a,o.vb.v)+' '+o.vb.a.u+' ('+o.vb.l+')')+'</div>':'')+kaStepsHtml();
+  return _kv.apply(this,arguments)};
+ var _kf=kaFinish;kaFinish=function(){_kf.apply(this,arguments);var o=KA.o;if(o&&o.xfa){var S=kaStat();S.fa=(+S.fa||0)+1;kcSave()}};
+ KWN['ca:fall']='Befund-Deutung (Vollakte)';
+ var st=document.createElement('style');st.textContent='.kfaX{border-left:4px solid var(--ac,#2a7d52)}.kfaV{font-size:.92rem}';document.head.appendChild(st);
+ NEWS.push([48,'Neu: Die Vollakte beim Laborauftrag. Am Start wählst du „Wie bisher“ oder „Vollakte“. Mit Vollakte hat die Akte mehr Angaben, und nach dem Befund deutest du das Ergebnis mit Vorbefund, auffälligen Werten, nächstem Schritt und Befundkommentar.']);
+})();
+function kfaRun(){var o=KA.o,c=KFA[o.T.id]||{},st=[],V=o.fv,i;
+ /* 1 Vorbefund-Vergleich */
+ if(o.vb&&o.sel[o.vb.a.i]&&V[o.vb.a.i]!=null){var a=o.vb.a,cur=V[a.i],r=cur/o.vb.v;
+  if(!((r>1.15&&r<1.4)||(r>.7&&r<.87))){var ok=r>=1.4?0:r<=.7?2:1,op=['Deutlich höher als beim Vorbefund','Ungefähr gleich wie beim Vorbefund','Deutlich niedriger als beim Vorbefund'];
+   st.push(Object.assign({t:'m',q:'Wie hat sich '+a.n+' gegenüber dem Vorbefund verändert?',opts:op,ok:ok,calc:''},{hint:'Vergleiche den aktuellen Wert mit dem Vorbefund. Wie oft passt der alte Wert in den neuen?',calc:a.n+' jetzt '+kaF(a,cur)+' '+a.u+', Vorbefund '+kaF(a,o.vb.v)+' '+a.u+' ('+o.vb.l+'). Das ist etwa das '+(r>=1?kN(r,1):kN(r,2))+'-Fache des Vorbefunds.'}))}}
+ /* 2 auffällige Werte, aus den echten Messwerten erzeugt */
+ var fl=[];Object.keys(o.sel).forEach(function(k){if(!o.sel[k]||V[k]==null)return;var a=kaA(k),f=kaFl(a,V[k],o.sx);if(f)fl.push({a:a,f:f,d:Math.abs(f==='hoch'?(V[k]-kaRf(a,o.sx)[1])/kaRf(a,o.sx)[1]:(kaRf(a,o.sx)[0]-V[k])/kaRf(a,o.sx)[0])})});
+ fl.sort(function(x,y){return y.d-x.d});fl=fl.slice(0,3);
+ var tx=function(L){return L.map(function(x){return x.a.n+(x.f==='hoch'?' erhöht':' erniedrigt')}).join(', ')},none='Alle gemessenen Werte liegen im Referenzbereich',good,wr=[];
+ if(!fl.length){good=none;var ot=Object.keys(o.sel).filter(function(k){return o.sel[k]}).map(kaA);wr=ot.slice(0,3).map(function(a,j){return a.n+(j%2?' erniedrigt':' erhöht')});if(wr.length<3)wr=wr.concat(['Natrium erhöht','Kalium erniedrigt','Glucose erhöht'].filter(function(x){return wr.indexOf(x)<0})).slice(0,3)}
+ else{good=tx(fl);var flip=fl.map(function(x,j){return j===0?{a:x.a,f:x.f==='hoch'?'tief':'hoch'}:x}),nm=Object.keys(o.sel).filter(function(k){return o.sel[k]&&!fl.some(function(x){return x.a.i===k})}).map(kaA),extra=nm.length?nm[0]:kaA(fl[0].a.i==='na'?'k':'na');
+  wr=[tx(flip),tx([{a:extra,f:'hoch'}].concat(fl.slice(1))),none];if(fl.length>1)wr.push(tx(fl.slice().reverse().map(function(x){return {a:x.a,f:x.f==='hoch'?'tief':'hoch'}})))}
+ var seen={};seen[good]=1;wr=wr.filter(function(x){if(seen[x])return false;seen[x]=1;return true}).slice(0,3);
+ st.push(sM('Welche Werte sind im Vergleich zum Referenzbereich auffällig?',[good].concat(wr),0,{hint:'Schau in der Tabelle auf die Spalte mit den Pfeilen und Markierungen.',calc:(fl.length?'Auffällig sind: '+good+'.':'Alle gewählten Werte liegen im Referenzbereich.')+' Die Pfeile in der Tabelle zeigen, ob der Wert über oder unter dem Referenzbereich liegt.'}));
+ /* 3 nächster Schritt */
+ var nf=kfaTxt(c.nf,o);if(nf){var w=kSh(KFW.filter(function(x){return x!==nf})).slice(0,3);st.push(sM('Was empfiehlst du als nächsten Schritt?',[nf].concat(w),0,{hint:'Was würde dem Arzt helfen, die Ursache sicher zu klären?',calc:nf+'. '+(o.T.merk||'')}))}
+ /* 4 Befundkommentar */
+ var ko=kfaTxt(c.ko,o);if(ko){var ow=[];KAS.forEach(function(s){if(s.id!==o.T.id&&KFA[s.id]&&ow.indexOf(kfaTxt(KFA[s.id].ko,o))<0&&kfaTxt(KFA[s.id].ko,o)!==ko)ow.push(kfaTxt(KFA[s.id].ko,o))});
+  st.push(sM('Welcher Befundkommentar passt zu diesem Fall?',[ko].concat(kSh(ow).slice(0,3)),0,{hint:'Der Kommentar nennt die auffälligen Werte dieses Patienten und was als Nächstes sinnvoll ist.',calc:ko}))}
+ kaRun('fall',20,st,'Befund abschließen')}
 
 learn();pick();
 </script>
