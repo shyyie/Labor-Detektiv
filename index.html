@@ -10672,6 +10672,59 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  document.head.appendChild(s)})();
 NEWS.push([44,'Neu: Beim Öffnen von Spiel wählst du zuerst dein Thema und startest den Fall, wie in der Klinischen Chemie. Falsch bestimmte Keime merkt sich Keimi und bringt sie in einer Fehlerrunde zurück, bis du sie zweimal richtig löst.']);
 
+/* ===== Mikrobiologie: Üben, Lernen und Fortschritt im gleichen Aufbau wie Klinische Chemie (kd-v36) ===== */
+var MXL={uv:'heute',go:{},fx:1};
+(function(){
+function fx(){return '<div class="kzfx mxfx">'+'<img alt="" width="40" height="40" src="'+fchUri('mi')+'"><span><b>Mikrobiologie</b><br><small>Keimi hilft beim Bestimmen</small></span><button class="go2" data-mx="fach"><span class="mxl">Fach wechseln</span><span class="mxs">⇄ Fach</span></button></div>'}
+function tabNow(){var d=document.getElementById('drill'),q=document.getElementById('quiz');if(d&&!d.hidden)return 'tu';if(q&&!q.hidden)return 'tq';return ''}
+/* Üben: eine Ansicht nach der anderen */
+function uvApply(){var d=document.getElementById('drill');if(!d||d.hidden)return;
+ [].forEach.call(d.children,function(c){if(!c.classList||!c.classList.contains('card'))return;var h=c.querySelector('h3'),t=h?h.textContent:'',today=c.id==='nvst'||/Weiter üben/.test(t);
+  c.hidden=MXL.uv==='heute'?!today:today})}
+var _rd=renderDrill;renderDrill=function(){var r=_rd.apply(this,arguments);try{uvApply()}catch(e){}return r};
+var UT=[['heute','🎯','Heute'],['karten','🗂️','Karten'],['quiz','❓','Quiz'],['wk','🧠','Schwächen'],['own','✍️','Eigene']];
+function strip(cur){var h='<div class="kzseg mxseg" role="group" aria-label="Üben">';
+ UT.forEach(function(x){var on=(cur==='tq'&&x[0]==='quiz')||(cur==='tu'&&x[0]===MXL.uv);
+  h+='<button class="kzchip kzsg'+(on?' on':'')+'" data-mx="u:'+x[0]+'" aria-pressed="'+on+'"><span aria-hidden="true">'+x[1]+'</span>'+x[2]+'</button>'});
+ return h+'</div>'}
+function nvsFix(){var s=document.getElementById('nvs'),c=tabNow();if(!s)return;if(!c){return}
+ s.hidden=false;s.className='mxu';s.innerHTML=fx()+strip(c)}
+var _tab=tab;tab=function(id){var r=_tab.apply(this,arguments);try{nvsFix();uvApply()}catch(e){}return r};
+/* Lernen und Fortschritt: Kopfkarte und eingeklappte Listen */
+function groups(root){[].forEach.call(root.querySelectorAll('.card'),function(c){if(c.dataset.mx)return;var h=c.querySelector(':scope>h3'),lx=c.querySelector(':scope>.lpx');if(!h||!lx)return;
+  var name=h.textContent.trim(),n=lx.children.length,open=MXL.go[name]!==undefined?MXL.go[name]:/Bildern/.test(name);c.dataset.mx='1';
+  var d=document.createElement('details');d.className='exg mxg';d.dataset.gn=name;if(open)d.open=true;
+  var sp=name.match(/^(\S+)\s+(.*)$/);d.innerHTML='<summary><span class="exi" aria-hidden="true">'+(sp?sp[1]:'')+'</span><span class="exn">'+(sp?sp[2]:name)+'</span><span class="exc">'+n+'</span></summary>';
+  h.remove();while(c.firstChild)d.appendChild(c.firstChild);c.appendChild(d);c.classList.add('mxgc');
+  d.addEventListener('toggle',function(e){MXL.go[e.target.dataset.gn]=e.target.open})})}
+function headFix(){var l=document.getElementById('learn');if(l&&!l.hidden){if(!l.querySelector('.mxfx')){var n=l.querySelector('.lnav');if(n)n.insertAdjacentHTML('beforebegin',fx());else l.insertAdjacentHTML('afterbegin',fx())}groups(l)}
+ var a=document.getElementById('album'),ns=document.getElementById('nvs');if(a&&!a.hidden&&ns&&!ns.hidden&&!ns.querySelector('.mxfx')){ns.insertAdjacentHTML('afterbegin',fx());ns.classList.remove('fl')}}
+var _ln=learn;learn=function(){var r=_ln.apply(this,arguments);try{headFix()}catch(e){}return r};
+var _lr=lpRender;lpRender=function(){var r=_lr.apply(this,arguments);try{var l=document.getElementById('learn');if(l)groups(l)}catch(e){}return r};
+var _ta=tab;tab=function(id){var r=_ta.apply(this,arguments);try{headFix()}catch(e){}return r};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mx]');
+ if(!b){var l=e.target.closest&&e.target.closest('[data-nv="los"]');if(l&&MXL.uv!=='karten'&&wkDue().length===0&&srDue().length>0){MXL.uv='karten';uvApply()}return}
+ var a=b.getAttribute('data-mx');
+ if(a==='fach'){if(typeof ssShow==='function')ssShow(false);return}
+ if(a.slice(0,2)==='u:'){var k=a.slice(2);
+  if(k==='quiz'){tab('tq')}else if(k==='wk'||k==='own'){stAct(k)}else{MXL.uv=k;tab('tu');window.scrollTo(0,0)}}},true);
+function fabFix(){var f=document.getElementById('mfab'),x=document.querySelector('#nvs .mxfx');if(!f||!x||!document.body.classList.contains('kd-ub'))return;var r=x.getBoundingClientRect();if(r.height)f.style.top=Math.max(4,Math.round(r.top+(r.height-50)/2))+'px'}
+var fq=0;function fabQ(){if(!fq)fq=requestAnimationFrame(function(){fq=0;try{fabFix()}catch(e){}})}
+try{new MutationObserver(fabQ).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true,childList:true})}catch(x){}
+window.addEventListener('scroll',fabQ,{passive:true});window.addEventListener('resize',fabQ);
+var s=document.createElement('style');s.textContent=
+ '#nvs.mxu{position:static}body.kd-ub #nvs .mxfx{width:auto;margin-right:60px}body.kd-ub #nvs .mxfx small{display:none}.mxfx .go2{white-space:nowrap;flex:none}.mxfx>span{overflow:hidden;text-overflow:ellipsis}'+'.mxfx .mxs{display:none}'+'@media (max-width:360px){body.kd-ub #nvs .mxfx .mxl{display:none}body.kd-ub #nvs .mxfx .mxs{display:inline}body.kd-ub #nvs .mxfx img{display:none}body.kd-ub #nvs .mxfx{gap:6px;padding:6px 8px}body.kd-ub #nvs .mxfx b{font-size:.88rem}body.kd-ub #nvs .mxfx .go2{padding:6px 8px;font-size:.78rem}}#nvs .mxfx{margin:0 0 10px}#nvs .mxseg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 10px}'
+ +'.mxseg .kzsg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--bd);border-radius:14px;min-height:56px;padding:6px 1px;font-size:.7rem;font-weight:700;line-height:1.1;white-space:nowrap;min-width:0;background:var(--card);color:var(--mu);font-family:inherit;cursor:pointer}'
+ +'.mxseg .kzsg span[aria-hidden]{font-size:1.25rem;line-height:1}.mxseg .kzsg.on{background:var(--ac);color:#fff;border-color:var(--ac)}:root[data-theme="dark"] .mxseg .kzsg.on{color:#04121c}'
+ +'.mxfx{width:100%;box-sizing:border-box}#learn>.mxfx,#album>.mxfx{margin:0 0 10px}'
+ /* aufklappbare Gruppen */
+ +'.mxgc{padding:0!important;overflow:hidden}details.mxg{border:0;margin:0;background:transparent}details.mxg>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;cursor:pointer;list-style:none;font-weight:700}details.mxg>summary::-webkit-details-marker{display:none}details.mxg>summary::after{content:"▸";margin-left:6px;color:var(--mu)}details.mxg[open]>summary::after{content:"▾"}details.mxg .exi{font-size:1.3rem;flex:none}details.mxg .exn{flex:1}details.mxg .exc{font-size:.78rem;color:var(--mu);font-weight:600}details.mxg>.lpx{padding:0 12px 12px}'
+ /* Abzeichen: kompakte Kacheln */
+ +'#learn .bgs.mbg,#album .bgs.mbg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#learn .mbg .bg1,#album .mbg .bg1{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;padding:8px 10px;min-height:0}#learn .mbg .bg1 span,#album .mbg .bg1 span{grid-row:1/4;font-size:1.5rem}#learn .mbg .bg1 b,#album .mbg .bg1 b{font-size:.82rem;line-height:1.2}#learn .mbg .bg1 i,#album .mbg .bg1 i{font-size:.68rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#learn .mbg .bg1 .bar,#album .mbg .bg1 .bar{display:none}#learn .mbg .bg1 em,#album .mbg .bg1 em{font-size:.66rem}';
+document.head.appendChild(s);
+})();
+NEWS.push([45,'Neu: Üben, Lernen und Fortschritt in der Mikrobiologie sehen jetzt aus wie in der Klinischen Chemie. Oben steht die Fach-Karte, Üben hat eine Kachelleiste (Heute, Karten, Quiz, Schwächen, Eigene), lange Listen im Lernpaket lassen sich einklappen, und die Abzeichen sind kompakter.']);
+
 learn();pick();
 </script>
 <script>
